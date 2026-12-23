@@ -1,0 +1,79 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  for (const width of [1440, 375]) {
+    const p = await browser.newPage({
+      viewport: { width, height: 900 },
+      isMobile: width < 500,
+      hasTouch: width < 500,
+    });
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.setDefaultTimeout(4000);
+    await p.goto(process.argv[2] || "http://127.0.0.1:5173/");
+    const text = () => p.locator("#results").innerText();
+    const button = (name) => p.getByRole("button", { name, exact: true });
+    const example = (name) =>
+      p.getByLabel("Example batch").selectOption({ label: name });
+    const checkWidth = async () =>
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            innerWidth <= screen.width,
+        ),
+      );
+    await p.getByRole("heading", { level: 2 }).waitFor();
+    await p.evaluate(() => document.fonts.ready);
+    await checkWidth();
+    assert.match(await text(), /112 less/);
+    await button("Baseline").click();
+    await p.getByRole("img", { name: "S01 cut layout" }).waitFor();
+    await p.getByLabel("Allow 90").uncheck();
+    assert.match(await text(), /Equal modeled/);
+    await p.getByLabel("Gap (mm)").fill("-1");
+    await p.getByRole("alert").waitFor();
+    await button("Reset demo").click();
+    assert.equal(await button("Selected").getAttribute("aria-pressed"), "true");
+    await p.getByLabel("Qty").first().fill("");
+    assert.match(await text(), /positive whole/);
+    await button("Reset demo").click();
+    await p.getByLabel("Cost $").nth(1).fill("230");
+    assert.match(await text(), /Equal modeled/);
+    await button("+ Add line").click();
+    await button("Remove D").click();
+    await button("Remove A").click();
+    await p.getByLabel("Material B").waitFor();
+    assert.match(await text(), /B · 2/);
+    await example("Rush order");
+    assert.match(await text(), /3 unplaced|4 unplaced/);
+    assert.doesNotMatch(await text(), /less in modeled/);
+    await p.getByLabel("Rush").nth(1).uncheck();
+    assert.match(await text(), /1 unplaced/);
+    await example("Grain & shortages");
+    for (const reason of [
+      "Rotation restricted",
+      "No matching",
+      "Exceeds stock",
+    ])
+      assert.ok((await text()).includes(reason));
+    await checkWidth();
+    await p.getByLabel("Lock orientation").first().uncheck();
+    assert.match(await text(), /R02 × 1/);
+    await button("Remove R02").click();
+    assert.match(await text(), /1–50 sheets/);
+    await button("+ Add sheet").click();
+    assert.match(await text(), /P1 ×/);
+    await example("Shared plate");
+    await p.getByLabel("Min. reuse side").fill("1200");
+    assert.match(await text(), /Reusable 0 m²/);
+    await p.getByText("How the plans are compared").click();
+    await checkWidth();
+    assert.deepEqual(errors, []);
+    console.log(width, "passed");
+    await p.close();
+  }
+} finally {
+  await browser.close();
+}
