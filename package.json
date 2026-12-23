@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
-    "test": "node --test planner.test.ts",
+    "test": "node --test planner.test.ts buy.test.ts",
     "stress": "node stress.ts",
     "smoke": "node smoke.mjs"
   },

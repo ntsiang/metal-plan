@@ -337,13 +337,6 @@ function App() {
   }
   return (
     <>
-      <header>
-        <strong>
-          <i aria-hidden="true" />
-          METAL PLAN
-        </strong>
-        <span>Independent demo · Synthetic data</span>
-      </header>
       <main>
         <div className="bar">
           <h1>
@@ -523,4 +516,25 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+import { Buyer } from "./Buyer";
+const lab = new URLSearchParams(location.search).has("lab");
+createRoot(document.getElementById("root")!).render(
+  <>
+    <header>
+      <strong>
+        <i aria-hidden="true" />
+        METAL PLAN
+      </strong>
+      <nav>
+        <a aria-current={!lab ? "page" : undefined} href="./">
+          Buying desk
+        </a>
+        <a aria-current={lab ? "page" : undefined} href="?lab">
+          Cut lab
+        </a>
+      </nav>
+      <span>Independent simulation · Synthetic data</span>
+    </header>
+    {lab ? <App /> : <Buyer />}
+  </>,
+);
