@@ -1,7 +1,5 @@
-import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
 import { useState } from "react";
-import { createRoot } from "react-dom/client";
+
 import {
   compare,
   compatible,
@@ -11,7 +9,6 @@ import {
   type Order,
 } from "./planner.ts";
 import { grades, scenarios, demo } from "./demo.ts";
-import "./style.css";
 
 const grade = (s: Grade) =>
   s.alloy + "-" + s.temper + " / " + s.thickness + " mm";
@@ -517,24 +514,54 @@ function App() {
   );
 }
 import { Buyer } from "./Buyer";
-const lab = new URLSearchParams(location.search).has("lab");
-createRoot(document.getElementById("root")!).render(
-  <>
-    <header>
-      <strong>
-        <i aria-hidden="true" />
-        METAL PLAN
-      </strong>
-      <nav>
-        <a aria-current={!lab ? "page" : undefined} href="./">
-          Buying desk
-        </a>
-        <a aria-current={lab ? "page" : undefined} href="?lab">
-          Cut lab
-        </a>
-      </nav>
-      <span>Independent simulation · Synthetic data</span>
-    </header>
-    {lab ? <App /> : <Buyer />}
-  </>,
-);
+
+export default function Archive() {
+  const lab = new URLSearchParams(location.search).has("lab");
+  const [shop, show] = useState(true);
+
+  const toggle = (v: boolean) => {
+    show(v);
+    window.scrollTo(0, 0);
+  };
+  return (
+    <>
+      <header>
+        <strong>
+          <i aria-hidden="true" />
+          METAL PLAN
+        </strong>
+        <nav>
+          <a
+            href="./"
+            aria-current={shop && !lab ? "page" : undefined}
+            onClick={(e) => {
+              if (!lab) {
+                e.preventDefault();
+                toggle(true);
+              }
+            }}
+          >
+            Shop floor
+          </a>
+          {!lab && (
+            <a
+              href="#buy"
+              aria-current={!shop ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                toggle(false);
+              }}
+            >
+              Buying desk
+            </a>
+          )}
+          <a aria-current={lab ? "page" : undefined} href="?lab">
+            Cut lab
+          </a>
+        </nav>
+        <span>Independent simulation · Synthetic data</span>
+      </header>
+      {lab ? <App /> : <Buyer shop={shop} show={toggle} />}
+    </>
+  );
+}

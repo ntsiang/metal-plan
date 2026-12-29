@@ -1,0 +1,162 @@
+.ops .snav {
+  display: flex;
+  gap: 6px;
+  width: min(94%, 1440px);
+  margin: 12px auto 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ops .snav button {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--dim);
+  padding: 10px;
+}
+.ops .snav button[aria-current],
+.ops .snav button:hover {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.ops .sgrid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+  align-items: start;
+}
+.ops .sgrid > * {
+  min-width: 0;
+}
+.ops .sgrid section {
+  padding: 22px;
+  margin-bottom: 16px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.ops .sgrid small,
+.ops .sgrid .warn {
+  color: var(--gold);
+}
+.ops .sgrid .pass {
+  color: #79e4bd;
+}
+.ops .sgrid p,
+.ops .sgrid label {
+  color: var(--dim);
+  margin: 10px 0;
+  display: block;
+}
+.ops .sgrid h2 {
+  margin: 8px 0;
+  font-size: 21px;
+}
+.ops .sgrid button {
+  margin: 6px 6px 0 0;
+}
+.ops .sgrid input:not([type="checkbox"]),
+.ops .sgrid select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #101216;
+  border: 1px solid #525b67;
+  color: white;
+  padding: 9px;
+  border-radius: 5px;
+  margin-top: 5px;
+}
+.ops .sgrid input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  accent-color: var(--gold);
+}
+.ops .specgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.ops .sgrid .lot {
+  padding: 14px 0;
+  border-top: 1px solid var(--edge);
+  line-height: 1.8;
+}
+@media (max-width: 800px) {
+  .ops .sgrid {
+    grid-template-columns: 100%;
+  }
+  .ops .specgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ops .sgrid section {
+    padding: 14px;
+  }
+  .ops .snav button {
+    padding: 9px 6px;
+  }
+}
+.ops .sgrid .lot time {
+  color: var(--dim);
+  font-size: 13px;
+}
+.ops .sgrid .lot .outcome {
+  margin: 6px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  color: #e4e9ef;
+  line-height: 1.55;
+}
+.ops .milestones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.ops .milestones div {
+  padding: 10px;
+  background: #0d1014;
+  border-radius: 6px;
+}
+.ops .milestones span {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+}
+.ops .risklist {
+  padding: 14px;
+  max-height: 265px;
+  overflow: auto;
+  border-bottom: 1px solid var(--edge);
+}
+.ops .risklist button {
+  display: grid;
+  width: 100%;
+  height: auto;
+  grid-template-columns: 1fr 1fr 1.45fr;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  padding: 10px;
+}
+.ops .risklist button span:last-child {
+  color: var(--gold);
+}
+.ops .risklist button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #2b231b;
+  color: white;
+}
+@media (max-width: 760px) {
+  .ops .risklist button,
+  .ops .milestones {
+    grid-template-columns: 1fr;
+  }
+  .ops .milestones div {
+    display: flex;
+    justify-content: space-between;
+  }
+}

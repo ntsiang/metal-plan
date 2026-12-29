@@ -5,8 +5,8 @@ import {
   type Order,
   type Stock,
   type Layout,
-} from "./planner.ts";
-import { grades } from "./demo.ts";
+} from "../src/archive/planner.ts";
+import { grades } from "../src/archive/demo.ts";
 let seed = 20261222;
 function draw(n: number) {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

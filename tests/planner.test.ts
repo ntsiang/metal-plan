@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { plan, area } from "./planner.ts";
-import { stock, demo } from "./demo.ts";
+import { plan, area } from "../src/archive/planner.ts";
+import { stock, demo } from "../src/archive/demo.ts";
 const sheet = { ...stock[0], w: 100, h: 50 };
 const part = { ...demo[0], w: 49, h: 50, qty: 2 };
 const run = (changes = {}, gap = 2, rotate = false) =>
@@ -75,8 +75,8 @@ test("bounds, separation and area across varied batches", () => {
     }
   }
 });
-import { compare } from "./planner.ts";
-import { scenarios } from "./demo.ts";
+import { compare } from "../src/archive/planner.ts";
+import { scenarios } from "../src/archive/demo.ts";
 test("no rotation avoids greedy extra purchase", () => {
   const { best, first, candidates } = compare(stock, demo, 3, false);
   assert.equal(best.cost, 284);

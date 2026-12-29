@@ -7,3 +7,8 @@ coverage/
 private/
 **/review.html
 *.local
+sandbox-key
+*.pem
+*.key
+playwright-report/
+test-results/

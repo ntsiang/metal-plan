@@ -123,3 +123,27 @@ nav a[aria-current] {
     gap: 8px;
   }
 }
+
+.buyer .job-editor {
+  margin: 0.6rem 0;
+}
+.buyer .job-editor summary {
+  cursor: pointer;
+}
+.buyer .job-editor fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  border: 0;
+  padding: 0.75rem 0 0;
+  margin: 0;
+}
+.buyer .job-editor input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.buyer .route-choice {
+  display: block;
+  margin: 0.35rem 0;
+}

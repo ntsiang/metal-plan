@@ -1,8 +1,23 @@
-import { useState } from "react";
-import { date, evaluate, jobs, transit } from "./buy.ts";
+import { useRef, useState } from "react";
+import { date, evaluate, jobs, transit, type Job } from "../buy.ts";
 import "./buyer.css";
-export function Buyer() {
+import { Shop } from "./Shop";
+export function Buyer({
+  shop,
+  show,
+}: {
+  shop: boolean;
+  show: (v: boolean) => void;
+}) {
+  const [swap, reschedule] = useState(false);
   const [req, set] = useState(jobs);
+  const nextId = useRef(43);
+  const [selectedRoute, selectRoute] = useState<string>();
+  function editJobs(next: Job[]) {
+    reschedule(false);
+    set(next);
+    selectRoute(undefined);
+  }
   const [verified, verify] = useState(false),
     [split, allow] = useState(true);
   const [phase, go] = useState<"compare" | "draft" | "tracking" | "delay">(
@@ -15,77 +30,182 @@ export function Buyer() {
   const tracking = phase === "tracking" || phase === "delay";
   const clock =
     quote === "ready" ? "09:00" : quote === "updated" ? "10:05" : "10:00";
-  const { options, pick } = evaluate(
+  const { options, pick: recommendation } = evaluate(
     req,
     verified,
     Number(quote === "updated"),
     "2027-03-01T" + clock + ":00Z",
     split,
   );
+  const pick =
+    options.find(
+      (route) => route.name === selectedRoute && !route.blocks.length,
+    ) ?? recommendation;
   const active = quote === "ready" || quote === "updated";
   const arrivals = pick?.legs.map((l, i) =>
     transit(l.ship, l.days + (phase === "delay" && i === 0 ? 2 : 0)),
   );
   function reset() {
-    set(jobs);
+    editJobs(jobs);
+    nextId.current = 43;
     verify(false);
     allow(true);
     go("compare");
     status("ready");
   }
+  if (shop) {
+    const inbound: Record<string, string> = {};
+    if (tracking && pick && arrivals)
+      pick.legs.forEach((leg, i) =>
+        leg.lines.forEach((line) => (inbound[line.id] = arrivals[i])),
+      );
+    return (
+      <Shop
+        req={req}
+        arrivals={inbound}
+        source={() => show(false)}
+        reset={reset}
+        swap={swap}
+        reschedule={reschedule}
+      />
+    );
+  }
   return (
     <main className="buyer">
       <div className="bar">
         <small>BUYING DESK / MAR 1, 2027 · {clock} UTC</small>
+        <button onClick={() => show(true)}>View production impact</button>
         <button onClick={reset}>Restart demo</button>
       </div>
       <h1>
         Material readiness<span>.</span>
       </h1>
       <p>
-        Two jobs, one receiving dock. Find the lowest landed cost that meets
-        both deadlines. <a href="#decision">View decision ↓</a>
+        Compare material and freight options against your shop’s receiving
+        deadlines. <a href="#decision">View decision ↓</a>
       </p>
       <div className="desk">
         <div>
           <article>
             <small>01 / SHOP REQUIREMENTS</small>
-            {req.map((j, i) => (
-              <div className="job" key={j.id}>
-                <h3>
-                  {j.id} · {j.name}
-                </h3>
-                <p>
-                  {j.alloy}-{j.temper} · {j.qty} × plate
-                  <br />
-                  {j.t}″ thick · {j.w}″ × {j.h}″ · Mill report required
-                </p>
-                <label>
-                  Receive by{" "}
-                  <input
-                    aria-label={j.id + " receive by"}
-                    disabled={locked}
-                    type="date"
-                    min="2027-03-01"
-                    max="2027-03-31"
-                    value={j.by}
-                    onChange={(e) =>
-                      set(
-                        req.map((x) =>
-                          x === j ? { ...j, by: e.target.value } : x,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-              </div>
-            ))}
+            {req.map((j) => {
+              const patch = (fields: Partial<Job>) =>
+                editJobs(
+                  req.map((job) =>
+                    job.id === j.id ? { ...job, ...fields } : job,
+                  ),
+                );
+              return (
+                <div className="job" key={j.id}>
+                  <h3>
+                    {j.id} · {j.name || "New job"}
+                  </h3>
+                  <label>
+                    Receive by{" "}
+                    <input
+                      aria-label={j.id + " receive by"}
+                      disabled={locked}
+                      type="date"
+                      min="2027-03-01"
+                      max="2027-03-31"
+                      value={j.by}
+                      onChange={(e) => patch({ by: e.target.value })}
+                    />
+                  </label>
+                  <details className="job-editor">
+                    <summary>Edit job details</summary>
+                    <fieldset
+                      disabled={locked}
+                      aria-label={j.id + " specifications"}
+                    >
+                      {(["name", "alloy", "temper"] as const).map((field) => (
+                        <label key={field}>
+                          {
+                            {
+                              name: "Job name",
+                              alloy: "Alloy",
+                              temper: "Temper",
+                            }[field]
+                          }
+                          <input
+                            value={j[field]}
+                            onChange={(e) => patch({ [field]: e.target.value })}
+                          />
+                        </label>
+                      ))}
+                      {(["t", "w", "h", "qty"] as const).map((field) => (
+                        <label key={field}>
+                          {
+                            {
+                              t: "Thickness (in)",
+                              w: "Width (in)",
+                              h: "Length (in)",
+                              qty: "Quantity",
+                            }[field]
+                          }
+                          <input
+                            type="number"
+                            min={field === "qty" ? 1 : 0.001}
+                            step={field === "qty" ? 1 : "any"}
+                            value={j[field] || ""}
+                            onChange={(e) =>
+                              patch({ [field]: Number(e.target.value) })
+                            }
+                          />
+                        </label>
+                      ))}
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={j.mtr}
+                          onChange={(e) => patch({ mtr: e.target.checked })}
+                        />{" "}
+                        Mill report required
+                      </label>
+                      <button
+                        onClick={() =>
+                          editJobs(req.filter((job) => job.id !== j.id))
+                        }
+                      >
+                        Remove {j.id}
+                      </button>
+                    </fieldset>
+                  </details>
+                  <p>
+                    {j.alloy}-{j.temper} · {j.qty} × {j.t}″ thick · {j.w}″ ×{" "}
+                    {j.h}″
+                  </p>
+                </div>
+              );
+            })}
+            <div className="actions">
+              <button
+                disabled={locked}
+                onClick={() =>
+                  editJobs([
+                    ...req,
+                    {
+                      ...jobs[0],
+                      id: "J" + nextId.current++,
+                      name: "",
+                      qty: 0,
+                      by: "",
+                    },
+                  ])
+                }
+              >
+                Add shop requirement
+              </button>
+            </div>
             <label>
               <input
                 disabled={locked}
                 type="checkbox"
                 checked={split}
-                onChange={() => allow(!split)}
+                onChange={() => {
+                  allow(!split);
+                  selectRoute(undefined);
+                }}
               />{" "}
               Allow two shipments
             </label>
@@ -99,7 +219,13 @@ export function Buyer() {
                 ? "Simulated report M-17 matches heat H-204. Quality review passed."
                 : "The shop needs the mill test report matched to the heat before approval."}
             </p>
-            <button disabled={locked} onClick={() => verify(!verified)}>
+            <button
+              disabled={locked}
+              onClick={() => {
+                verify(!verified);
+                selectRoute(undefined);
+              }}
+            >
               {verified ? "Withdraw verification" : "Simulate verified report"}
             </button>
           </article>
@@ -134,22 +260,20 @@ export function Buyer() {
               <p>
                 {quote === "expired"
                   ? "Pricing expired at 10:00 UTC. Recheck the options before drafting."
-                  : "D17 priced immediately at $137 delivered. Both cut requests are pending. No complete price yet."}
+                  : "Cut pricing is pending. Wait for the pricing response before reviewing a complete plan."}
               </p>
             ) : !pick ? (
               <p>
-                No eligible plan covers both jobs. Check dates, documents and
-                shipment policy below.
+                No eligible plan covers all requirements. Check job details,
+                dates, documents and shipment policy.
               </p>
             ) : (
               <>
                 {!tracking && (
                   <p>
-                    {pick.name === "Express"
-                      ? "Ground arrives too late. The $73 freight upgrade keeps both jobs on time."
-                      : pick.name === "Ground"
-                        ? "One shipment covers both deadlines at the lowest eligible cost."
-                        : "Two shipments cost $77 in freight. The approved drop makes this the lowest eligible total."}
+                    {pick === recommendation
+                      ? "Lowest landed cost among eligible options."
+                      : "Manually selected. This option meets the shop’s requirements."}
                   </p>
                 )}
                 {locked &&
@@ -191,8 +315,8 @@ export function Buyer() {
             )}
             {quote === "updated" && !tracking && (
               <p>
-                Repriced at 10:05 UTC · Combined cut quote increased $12. Split
-                pricing is unchanged.
+                Repriced at 10:05 UTC. Review the current landed costs before
+                drafting.
               </p>
             )}
             <div className="actions">
@@ -214,6 +338,7 @@ export function Buyer() {
               {!tracking && quote === "ready" && (
                 <button
                   onClick={() => {
+                    selectRoute(undefined);
                     status("expired");
                     go("compare");
                   }}
@@ -244,6 +369,7 @@ export function Buyer() {
           {active && !tracking && (
             <article>
               <small>FULFILLMENT OPTIONS</small>
+              <p>Choose one complete plan. A plan can include two shipments.</p>
               {options.map((r) => (
                 <div key={r.name} className="route">
                   <div className="bar">
@@ -252,9 +378,19 @@ export function Buyer() {
                     </h3>
                     <span className={r.blocks.length ? "late" : "ok"}>
                       {r.blocks.join(" / ") ||
-                        (r === pick ? "Recommended" : "Eligible")}
+                        (r === recommendation ? "Recommended" : "Eligible")}
                     </span>
                   </div>
+                  <label className="route-choice">
+                    <input
+                      type="radio"
+                      name="fulfillment-option"
+                      checked={r === pick}
+                      disabled={locked || !!r.blocks.length}
+                      onChange={() => selectRoute(r.name)}
+                    />
+                    {r === pick ? "Selected" : "Select " + r.name}
+                  </label>
                   {r.legs.map((l) => (
                     <div key={l.quote_id} className="shipment">
                       <b>{l.lines.map((x) => x.id).join(" + ")}</b>
