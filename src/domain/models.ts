@@ -14,6 +14,8 @@ export type Spec = Blank & {
 };
 export type Work = {
   plate?: Spec;
+  backup?: string;
+  review?: string;
   id: string;
   name: string;
   machine: string;

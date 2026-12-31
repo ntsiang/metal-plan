@@ -1,3 +1,6 @@
+import { Decision } from "./Decision.tsx";
+import { assess } from "../domain/decisions.ts";
+import type { ReactNode } from "react";
 import { Modal } from "./Modal.tsx";
 import { date, move } from "../domain/calendar.ts";
 import { useState } from "react";
@@ -5,10 +8,11 @@ import { requirement } from "../data/samples.ts";
 import type { Work, Spec } from "../domain/models.ts";
 import { drops } from "../data/drops.ts";
 
-import { checks, cleared, plateRequest, blockers } from "../domain/supply.ts";
+import { checks, cleared, plateRequest } from "../domain/supply.ts";
 import "./supply.css";
 type Props = {
   list: Work[];
+  swap: (partner: Work) => void;
   save: (w: Work, msg: string) => void;
 };
 const empty: Spec = {
@@ -23,16 +27,16 @@ const empty: Spec = {
   compliance: "",
   mtr: true,
 };
-function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
+function Plate({ w, save, list, swap }: Props & { w: Work }) {
   const original = requirement(w);
   const [s, set] = useState(original ?? empty);
   const [ticks, tick] = useState<boolean[]>([]);
   const manual = !original && JSON.stringify(s) === JSON.stringify(empty);
   const dirty = JSON.stringify(original) !== JSON.stringify(s);
   const request = plateRequest(w, s);
-  const matches = request
-    ? drops.map((d) => ({ d, reasons: blockers(request, d) }))
-    : [];
+  const [choice, choose] = useState("");
+  const matches = request ? drops.map((d) => assess(w, s, d, list)) : [];
+  const option = matches.find((x) => x.d.id === choice);
   const eligible = matches
     .filter((x) => !x.reasons.length)
     .sort((a, b) => a.d.price - b.d.price);
@@ -40,6 +44,16 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
 
   return (
     <>
+      {option && (
+        <Decision
+          w={w}
+          option={option}
+          qty={s.qty}
+          save={save}
+          swap={swap}
+          close={() => choose("")}
+        />
+      )}
       <div>
         <section>
           <small>SHOP WORK ORDER · {w.id}</small>
@@ -49,6 +63,21 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
             <br />
             {w.po || "No purchase order"} · Material status: {w.state}
           </p>
+          {w.backup && (
+            <p>Simulated backup · {w.backup} · Original order unchanged</p>
+          )}
+          {w.review && (
+            <div>
+              Follow-up · {w.review}
+              <button
+                onClick={() =>
+                  save({ ...w, review: undefined }, "Flag cleared")
+                }
+              >
+                Clear flag
+              </button>
+            </div>
+          )}
           {original ? (
             <>
               <strong>
@@ -78,8 +107,8 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
               </p>
               {w.state === "Inbound" && (
                 <b className={w.eta > move(w.slot, -w.qa) ? "warn" : "pass"}>
-                  Current order expected {date(w.eta)} ·{" "}
-                  {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
+                  {w.backup ? "Backup" : "Current order"} expected {date(w.eta)}{" "}
+                  · {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
                 </b>
               )}
             </div>
@@ -145,16 +174,25 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
           </label>
           <p>
             Leave sourcing restrictions blank only if unrestricted. Saving
-            replaces the material description and puts the kit on hold for
-            review.
+            clears any backup, arrival estimate and follow-up flag and puts the
+            kit on hold for review.
           </p>
           <button
             disabled={!dirty || !request}
-            onClick={() =>
+            onClick={() => {
+              if (
+                !window.confirm(
+                  "Confirm the approved requirements? This clears the supply estimate and puts the job on inspection hold.",
+                )
+              )
+                return;
               save(
                 {
                   ...w,
                   plate: s,
+                  backup: undefined,
+                  review: undefined,
+                  eta: "",
                   state: "Hold",
                   material:
                     s.alloy +
@@ -170,8 +208,8 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
                     s.qty,
                 },
                 "Requirement saved · inspection hold",
-              )
-            }
+              );
+            }}
           >
             Save requirement
           </button>
@@ -213,7 +251,10 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
                   (!manual && (!request || dirty)) || !cleared(ticks, s.mtr)
                 }
                 onClick={() =>
-                  save({ ...w, state: "Ready", eta: "" }, "Inspection complete")
+                  save(
+                    { ...w, state: "Ready", eta: "", review: undefined },
+                    "Inspection complete",
+                  )
                 }
               >
                 Release kit
@@ -248,7 +289,7 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
             {!eligible.length && (
               <strong className="warn">No lot meets every requirement.</strong>
             )}
-            {eligible.map(({ d }) => (
+            {eligible.map(({ d, backup }) => (
               <div className="lot" key={d.id}>
                 <b className="pass">
                   Meets requirements · Review before buying
@@ -265,6 +306,15 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
                   {d.compliance} · {d.origin || "Origin unverified"} · {d.spec}{" "}
                   · {d.mtr ? "Mill report expected" : "No report"}
                 </p>
+                {backup ? (
+                  <button className="primary" onClick={() => choose(d.id)}>
+                    Select backup · {d.id}
+                  </button>
+                ) : w.backup === d.id ? (
+                  <strong>Selected backup</strong>
+                ) : !w.backup ? (
+                  <p>Resolve the missed production deadline first.</p>
+                ) : null}
               </div>
             ))}
             {eligible.length > 0 && (
@@ -288,6 +338,9 @@ function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
                     <div className="warn">
                       Fails these checks: {reasons.join(" · ")}
                     </div>
+                    <button onClick={() => choose(d.id)}>
+                      Review exception · {d.id}
+                    </button>
                   </div>
                 ))}
               </>
@@ -303,15 +356,20 @@ export function Materials({
   save,
   w,
   select,
-}: Props & { w: Work; select: (job: Work) => void }) {
+  swap,
+  undo,
+}: Props & { w: Work; undo: ReactNode; select: (job: Work) => void }) {
   const [choosing, choose] = useState(false);
   return (
     <>
       <div className="lineup">
         <h1>Materials</h1>
-        <button aria-haspopup="dialog" onClick={() => choose(true)}>
-          Change work order · {w.id}
-        </button>
+        <div className="tools">
+          {undo}
+          <button aria-haspopup="dialog" onClick={() => choose(true)}>
+            Change work order · {w.id}
+          </button>
+        </div>
       </div>
       {choosing && (
         <Modal name="Choose work order" close={() => choose(false)}>
@@ -333,7 +391,13 @@ export function Materials({
         </Modal>
       )}
       <div className="sgrid">
-        <Plate key={JSON.stringify(w)} w={w} save={save} />
+        <Plate
+          key={JSON.stringify(w)}
+          w={w}
+          list={list}
+          swap={swap}
+          save={save}
+        />
       </div>
     </>
   );

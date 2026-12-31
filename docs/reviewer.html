@@ -133,16 +133,20 @@
           March 8.
         </li>
         <li>
-          Select <strong>Review materials</strong>. The plate must arrive by
-          Thursday. Drop D-204, a leftover piece of aluminum, meets the sample
-          requirements at $137 including freight. The original purchase order is
-          still open.
+          Choose <strong>Review materials</strong>. The shop needs the plate by
+          Thursday. Select <strong>Select backup · D-204</strong> and then
+          <strong>Confirm backup</strong>. For $137 including freight, the
+          simulated replacement arrives Thursday and keeps Friday’s shift. The
+          original order stays open. Inspection is still required. Choose
+          <strong>Undo</strong>.
         </li>
         <li>
-          Select <strong>View J41 on schedule</strong>, then
-          <strong>Preview swap · J12</strong>. Job 12’s spacer material has
-          already passed inspection. Check both deadlines and select
-          <strong>Apply swap</strong>.
+          Choose <strong>Review exception · D-319</strong>. This $121 plate
+          arrives Friday, just like the original order. Both would work on
+          Monday. Job 12’s spacers already have inspected material. Choose
+          <strong>Confirm shift swap</strong>, then open
+          <strong>Production</strong>. Both shifts change together without
+          buying a second plate.
         </li>
       </ol>
       <table>
@@ -160,7 +164,7 @@
             <td>J12 spacers</td>
           </tr>
           <tr>
-            <th scope="row">After</th>
+            <th scope="row">After swap</th>
             <td>J12 spacers</td>
             <td>J41 fixture base</td>
           </tr>
@@ -174,6 +178,27 @@
       <p>
         To try again, choose <strong>Reset → Reset schedule</strong>. This
         replaces local edits with the sample jobs.
+      </p>
+      <h2>What if a plate fails a check?</h2>
+      <p>
+        After resetting, open Materials for J41. Review D-172 to flag missing
+        documentation or D-452 to flag an engineering review. The flag stays in
+        this browser and never waives a check. Only one follow-up is stored per
+        job.
+      </p>
+      <p>
+        To simulate an approved change, open
+        <strong>Edit plate requirement</strong>, change Pieces to 2 and save.
+        The shop now needs more than D-204 has available. Saving clears the
+        backup, arrival estimate and flag, puts the job on hold and recalculates
+        options. Use <strong>Undo</strong> before reloading to reverse the
+        change.
+      </p>
+      <p>
+        Stock and unit prices simulate a Nox API response. Freight, arrival
+        dates and mill report availability are assumptions. Selecting a backup
+        allocates stock locally. The price excludes any cost of keeping or
+        cancelling the original order.
       </p>
       <footer>
         Independent, AI-assisted prototype. All sample data is fictional.

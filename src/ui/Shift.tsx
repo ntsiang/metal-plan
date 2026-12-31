@@ -112,6 +112,25 @@ export function Shift() {
     notify(msg);
     store(saveOrders(next));
   }
+  const undoButton = (
+    <button
+      disabled={!undo.length}
+      onClick={() => {
+        const before = undo.at(-1)!;
+        commit(
+          before,
+          before.find((x) => x.id === selected) ??
+            before.find(issue) ??
+            before[0],
+          "Last change undone",
+          true,
+        );
+      }}
+    >
+      <Undo2 />
+      Undo
+    </button>
+  );
   const props = {
     list,
     save: (w: Work, msg: string) =>
@@ -185,7 +204,28 @@ export function Shift() {
       {view === "Materials" && (
         <main>
           {target ? (
-            <Materials {...props} w={target} select={focus} />
+            <>
+              <Materials
+                {...props}
+                w={target}
+                select={focus}
+                undo={undoButton}
+                swap={(partner) => {
+                  const next = exchange(target, partner, list).map((x) =>
+                    x.id === target.id ? { ...x, review: undefined } : x,
+                  );
+                  commit(
+                    next,
+                    next.find((x) => x.id === target.id),
+                    "Shifts swapped · original order retained",
+                  );
+                }}
+              />
+              <p role="status">
+                {!saved && "Changes may not persist. "}
+                {message}
+              </p>
+            </>
           ) : (
             <p>Add a work order in Production first.</p>
           )}
@@ -203,21 +243,7 @@ export function Shift() {
               </p>
             </div>
             <div className="tools">
-              <button
-                disabled={!undo.length}
-                onClick={() => {
-                  const before = undo.at(-1)!;
-                  commit(
-                    before,
-                    before.find(issue) ?? before[0],
-                    "Last change undone",
-                    true,
-                  );
-                }}
-              >
-                <Undo2 />
-                Undo
-              </button>
+              {undoButton}
               <button onClick={() => download(list)}>
                 <Download />
                 Export CSV
@@ -451,7 +477,11 @@ export function Shift() {
                   <dl>
                     {[
                       ["Material", active.material],
-                      ["Supplier / purchase order", active.po || "—"],
+                      ["Original order", active.po || "—"],
+                      ...(active.backup
+                        ? [["Simulated backup", active.backup]]
+                        : []),
+                      ...(active.review ? [["Follow-up", active.review]] : []),
                       ["Shift", date(active.slot)],
                       ["Finish by", date(active.due)],
                       ...(active.state === "Inbound"

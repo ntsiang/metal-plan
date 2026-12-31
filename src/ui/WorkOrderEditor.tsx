@@ -37,6 +37,9 @@ export function WorkOrderEditor({
               ...(k === "material"
                 ? {
                     plate: undefined,
+                    backup: undefined,
+                    review: undefined,
+                    ...(w.backup ? { eta: "" } : {}),
                     ...(initial.id ? { state: "Hold" as const } : {}),
                   }
                 : {}),
