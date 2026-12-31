@@ -1,14 +1,15 @@
 import { move } from "./calendar.ts";
-import type { Work, Job, Spec, Drop } from "./models.ts";
+import type { Work, Spec, Drop } from "./models.ts";
 
 import { validBlank } from "./plate.ts";
 
-export function plateRequest(w: Work, s: Spec): (Job & Spec) | undefined {
-  const j = { ...s, id: w.id, name: w.name, by: move(w.slot, -w.qa) };
+type PlateRequest = Spec & { by: string };
+export function plateRequest(w: Work, s: Spec): PlateRequest | undefined {
+  const j = { ...s, by: move(w.slot, -w.qa) };
   return validBlank(j) ? j : undefined;
 }
 
-export function blockers(j: Job & Spec, d: Drop) {
+export function blockers(j: PlateRequest, d: Drop) {
   return [
     j.alloy !== d.alloy && "Alloy",
     j.temper !== d.temper && "Temper",

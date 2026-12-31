@@ -6,12 +6,6 @@ export type Blank = {
   h: number;
   qty: number;
 };
-export type Job = Blank & {
-  id: string;
-  name: string;
-  by: string;
-  mtr: boolean;
-};
 export type Spec = Blank & {
   compliance: string;
   origin: string;

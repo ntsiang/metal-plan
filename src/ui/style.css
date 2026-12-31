@@ -16,8 +16,7 @@ body {
     14px/1.5 "Inter Variable",
     sans-serif;
 }
-header,
-.bar {
+header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -48,8 +47,7 @@ header i {
   );
 }
 header span,
-small,
-article span {
+small {
   font: 12px var(--mono);
   color: var(--muted);
 }
@@ -67,7 +65,6 @@ h1 {
   font-size: clamp(28px, 4vw, 50px);
   margin: 22px 0;
 }
-h1 span,
 small,
 summary:hover {
   color: var(--accent);
@@ -76,30 +73,12 @@ h2 {
   font-size: clamp(24px, 3vw, 36px);
   margin: 12px 0 20px;
 }
-.grid {
-  display: grid;
-  grid-template-columns: 350px 1fr;
-  gap: 24px;
-}
 section,
 label {
   min-width: 0;
 }
-article {
-  padding: 20px;
-  border: 1px solid var(--line);
-  background: #0e0f11;
-  margin-bottom: 16px;
-}
 small {
   letter-spacing: 0.07em;
-}
-.bar {
-  margin: 10px 0;
-  flex-wrap: wrap;
-}
-section > .bar {
-  margin: 24px 0 12px;
 }
 button,
 input,
@@ -126,15 +105,10 @@ select:hover,
 input:hover {
   border-color: var(--muted);
 }
-button[aria-pressed="true"],
-.line:last-of-type + button {
+button[aria-pressed="true"] {
   color: #08090a;
   background: var(--accent);
   border-color: var(--accent);
-}
-.line:last-of-type + button {
-  width: 100%;
-  margin-top: 6px;
 }
 button:disabled {
   opacity: 0.45;
@@ -169,74 +143,14 @@ input:invalid,
   border-color: #fc9368;
   color: #ffb995;
 }
-.line {
-  border-top: 1px solid var(--line);
-  padding: 5px 0;
-}
-.line .bar {
-  flex-wrap: nowrap;
-}
-.line strong {
-  padding: 7px 12px;
-  color: #08090a;
-  font-family: var(--mono);
-}
 select {
   flex: 1;
   min-width: 0;
-}
-.scroll {
-  overflow: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: right;
-  font: 14px var(--mono);
-}
-td,
-th {
-  padding: 9px 12px;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--line);
-}
-th,
-td:first-child {
-  font:
-    500 13px "Inter Variable",
-    sans-serif;
-}
-th {
-  color: var(--muted);
-}
-th:first-child,
-td:first-child {
-  text-align: left;
-}
-.accent {
-  background: #241d13;
-  color: #ffbb60;
-}
-.accent td:first-child {
-  box-shadow: inset 2px 0 var(--accent);
-}
-.drawing {
-  padding: 20px;
-  margin: 16px 0;
-  background:
-    radial-gradient(#383c40 1px, transparent 1px) 0 0/14px 14px,
-    #08090a;
-  border: 1px solid var(--line);
 }
 svg {
   display: block;
   width: 100%;
   max-height: 330px;
-}
-text {
-  font-weight: 600;
-  font-family: var(--mono);
-  fill: #08090a;
 }
 p:last-child {
   margin-bottom: 0;
@@ -245,127 +159,11 @@ p b {
   color: #e5e5e5;
 }
 @media (max-width: 940px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .grid > section:first-child {
-    display: contents;
-  }
-  .grid > section:first-child article:last-child {
-    order: 3;
-    margin-top: 16px;
-  }
-  article {
-    padding: 14px;
-  }
-  .line label {
-    flex: 1;
-  }
   input[type="number"] {
     max-width: 100%;
     font-size: 16px;
   }
-  article > .bar > label:first-child {
-    max-width: 96px;
-  }
-  .drawing {
-    padding: 10px;
-  }
-  td,
-  th {
-    padding: 8px 5px;
-    font-size: 12px;
-  }
   header span {
     font-size: 11px;
   }
-}
-#results {
-  min-width: 0;
-}
-.hint {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 14px;
-}
-a {
-  color: var(--accent);
-  white-space: nowrap;
-  margin-left: 10px;
-}
-.trace,
-.legend {
-  display: flex;
-  gap: 8px 18px;
-  align-items: center;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
-.trace {
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-}
-em {
-  color: #ffb995;
-  font-style: normal;
-}
-.meter {
-  display: flex;
-  height: 7px;
-  margin: 14px 0;
-}
-.meter i,
-.legend span:before {
-  background: var(--key);
-}
-.legend span:before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-}
-:is(.meter, .legend) > :nth-child(1) {
-  --key: #ff9d1c;
-}
-:is(.meter, .legend) > :nth-child(2) {
-  --key: #adcfff;
-}
-:is(.meter, .legend) > :nth-child(3) {
-  --key: #a8a9af;
-}
-:is(.meter, .legend) > :nth-child(4) {
-  --key: #ff886e;
-}
-article {
-  overflow-wrap: anywhere;
-}
-#stock,
-#results {
-  scroll-margin-top: 15px;
-}
-@media (max-width: 520px) {
-  .grid > section > article > .bar > label {
-    max-width: 45%;
-  }
-  .line .bar label {
-    font-size: 12px;
-  }
-  .line .bar label:has(input[type="checkbox"]) {
-    flex: auto;
-  }
-  .bar {
-    gap: 6px;
-  }
-  .line input[type="number"] {
-    padding: 6px;
-  }
-}
-.fieldWarning {
-  display: none;
-}
-article:has(input:invalid) .fieldWarning {
-  display: block;
-  color: #ffb995;
 }

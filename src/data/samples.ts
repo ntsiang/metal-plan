@@ -1,31 +1,31 @@
 import { move } from "../domain/calendar.ts";
-import type { Job, Work, Spec } from "../domain/models.ts";
-export const jobs: Job[] = [
-  {
-    id: "J41",
-    name: "Fixture base",
+import type { Work, Spec } from "../domain/models.ts";
+const plateSpecs: Partial<Record<string, Spec>> = {
+  J41: {
     alloy: "6061",
     temper: "T651",
     t: 1,
     w: 12,
     h: 18,
     qty: 1,
-    by: "2027-03-04",
     mtr: true,
+    compliance: "Domestic",
+    origin: "US",
+    spec: "ASTM B209",
   },
-  {
-    id: "J42",
-    name: "Clamp plates",
+  J42: {
     alloy: "7075",
     temper: "T651",
     t: 0.5,
     w: 6,
     h: 10,
     qty: 4,
-    by: "2027-03-08",
     mtr: true,
+    compliance: "Domestic",
+    origin: "US",
+    spec: "ASTM B209",
   },
-];
+};
 export const start = "2027-03-05";
 function seed(
   id: string,
@@ -75,28 +75,12 @@ export const samples: Work[] = [
 // Older saved sample orders store only a free-text material description.
 export function requirement(w: Work): Spec | undefined {
   if (w.plate) return w.plate;
-  const j = jobs.find(
-    (j) =>
-      j.id === w.id &&
-      samples.some(
-        (s) =>
-          s.id === j.id &&
-          s.material === w.material &&
-          s.po === w.po &&
-          s.name === w.name,
-      ),
+  const matchesSample = samples.some(
+    (s) =>
+      s.id === w.id &&
+      s.material === w.material &&
+      s.po === w.po &&
+      s.name === w.name,
   );
-  if (j)
-    return {
-      alloy: j.alloy,
-      temper: j.temper,
-      t: j.t,
-      w: j.w,
-      h: j.h,
-      qty: j.qty,
-      mtr: j.mtr,
-      compliance: "Domestic",
-      origin: "US",
-      spec: "ASTM B209",
-    };
+  return matchesSample ? plateSpecs[w.id] : undefined;
 }
