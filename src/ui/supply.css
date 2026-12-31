@@ -158,3 +158,22 @@
 .ops .backups .lot {
   margin-top: 8px;
 }
+.ops .supply-plan {
+  display: grid;
+  gap: 7px;
+  margin: 16px 0;
+  padding: 16px;
+  background: #182633;
+  border: 1px solid #38536a;
+  border-left: 4px solid #93ceff;
+  border-radius: 8px;
+}
+.ops .supply-plan small {
+  color: #abd9ff;
+}
+.ops .supply-plan strong {
+  font-size: 17px;
+}
+.ops .supply-plan p {
+  margin: 0;
+}

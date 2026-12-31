@@ -112,9 +112,14 @@ try {
     await button("Confirm shift swap").click();
     await button("Select backup · D-319").waitFor();
     await button("Undo").click();
+    await p.getByText("No backup selected.").waitFor();
     await button("Select backup · D-204").click();
     await button("Confirm backup").click();
-    await p.getByText("Selected backup").waitFor();
+    const plan = p.getByRole("region", { name: "Current supply plan" });
+    await plan.getByText("Selected backup · D-204 · $137 total").waitFor();
+    await plan.getByText(/PO-410 remains open/).waitFor();
+    assert.equal(await p.locator(".backups").getByText(/D-204/).count(), 0);
+    await checkWidth();
     await button("Production").click();
     await p.getByText(/0 at risk/).waitFor();
     await button("Undo").click();

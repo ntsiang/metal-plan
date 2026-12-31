@@ -37,10 +37,12 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
   const [choice, choose] = useState("");
   const matches = request ? drops.map((d) => assess(w, s, d, list)) : [];
   const option = matches.find((x) => x.d.id === choice);
-  const eligible = matches
+  const selected = drops.find((d) => d.id === w.backup);
+  const alternatives = matches.filter((x) => x.d.id !== w.backup);
+  const eligible = alternatives
     .filter((x) => !x.reasons.length)
     .sort((a, b) => a.d.price - b.d.price);
-  const rejected = matches.filter((x) => x.reasons.length);
+  const rejected = alternatives.filter((x) => x.reasons.length);
 
   return (
     <>
@@ -59,13 +61,50 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
           <small>SHOP WORK ORDER · {w.id}</small>
           <h2>{w.name}</h2>
           <p>
-            Scheduled on {w.machine} for {date(w.slot)}
-            <br />
-            {w.po || "No purchase order"} · Material status: {w.state}
+            Scheduled on {w.machine} for {date(w.slot)} · {w.state}
           </p>
-          {w.backup && (
-            <p>Simulated backup · {w.backup} · Original order unchanged</p>
-          )}
+          <div
+            className="supply-plan"
+            role="region"
+            aria-label="Current supply plan"
+          >
+            <small>
+              {w.state === "Ready"
+                ? "INSPECTED MATERIAL"
+                : w.state === "Hold"
+                  ? "ON HOLD"
+                  : "USED FOR SCHEDULING"}
+            </small>
+            {w.backup ? (
+              <>
+                <strong>
+                  Selected backup · {w.backup}
+                  {selected &&
+                    original &&
+                    " · $" +
+                      (selected.price * original.qty + selected.freight) +
+                      " total"}
+                </strong>
+                <p>
+                  Simulated replacement
+                  {w.po ? ". Original order " + w.po + " remains open." : "."}
+                </p>
+              </>
+            ) : (
+              <>
+                <strong>
+                  {w.po ? "Original order · " + w.po : "No purchase order"}
+                </strong>
+                {w.state !== "Ready" && <p>No backup selected.</p>}
+              </>
+            )}
+            {w.state === "Inbound" && (
+              <b className={w.eta > move(w.slot, -w.qa) ? "warn" : "pass"}>
+                Expected {date(w.eta)} ·{" "}
+                {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
+              </b>
+            )}
+          </div>
           {w.review && (
             <div>
               Follow-up · {w.review}
@@ -105,12 +144,6 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
                 {w.qa} business {w.qa === 1 ? "day" : "days"} reserved for
                 inspection
               </p>
-              {w.state === "Inbound" && (
-                <b className={w.eta > move(w.slot, -w.qa) ? "warn" : "pass"}>
-                  {w.backup ? "Backup" : "Current order"} expected {date(w.eta)}{" "}
-                  · {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
-                </b>
-              )}
             </div>
           )}
         </section>
@@ -271,7 +304,9 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
       </div>
       <section className="backups">
         <small>Nox API · Simulated</small>
-        <h2>Backup stock from NoxDrops</h2>
+        <h2>
+          {w.backup ? "Other NoxDrops options" : "Backup options from NoxDrops"}
+        </h2>
         {w.state === "Ready" ? (
           <p>Inspection complete. No backup needed.</p>
         ) : dirty || !request ? (
@@ -287,13 +322,15 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
               arrival dates and mill report availability are demo assumptions.
             </p>
             {!eligible.length && (
-              <strong className="warn">No lot meets every requirement.</strong>
+              <strong className="warn">
+                {w.backup
+                  ? "No other lot meets every requirement."
+                  : "No lot meets every requirement."}
+              </strong>
             )}
             {eligible.map(({ d, backup }) => (
               <div className="lot" key={d.id}>
-                <b className="pass">
-                  Meets requirements · Review before buying
-                </b>
+                <b>Meets requirements · Not selected</b>
                 <h2>
                   {d.id} · ${d.price * request.qty + d.freight} total
                 </h2>
@@ -310,8 +347,6 @@ function Plate({ w, save, list, swap }: Props & { w: Work }) {
                   <button className="primary" onClick={() => choose(d.id)}>
                     Select backup · {d.id}
                   </button>
-                ) : w.backup === d.id ? (
-                  <strong>Selected backup</strong>
                 ) : !w.backup ? (
                   <p>Resolve the missed production deadline first.</p>
                 ) : null}
