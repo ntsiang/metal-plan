@@ -70,6 +70,13 @@ try {
     await button("View purchase order").click();
     await p.getByRole("heading", { name: /PO-410/ }).waitFor();
     const readonly = async () => {
+      assert.ok(
+        await p.locator(".order-list [aria-current]").evaluate((el) => {
+          const row = el.getBoundingClientRect(),
+            list = el.parentElement.getBoundingClientRect();
+          return row.top >= list.top - 1 && row.bottom <= list.bottom + 1;
+        }),
+      );
       assert.equal(
         await p
           .locator(
@@ -87,6 +94,9 @@ try {
     await p.getByRole("button", { name: /J49 · Clamp inserts/ }).click();
     await button("Simulate quote request").click();
     await button("Review Cut to size").waitFor();
+    await button("Production").click();
+    await button("Preview swap · J12").waitFor();
+    await button("Materials").click();
     await p.getByRole("button", { name: /J50 · Pump covers/ }).click();
     await p.getByText(/Awaiting pricing. No purchase/).waitFor();
     await p.getByRole("button", { name: /J48 · Fixture riser/ }).click();
@@ -135,6 +145,8 @@ try {
     await p.getByText("Kit released").waitFor();
     await p.reload();
     await p.getByText(/0 at risk/).waitFor();
+    await p.getByLabel("First shift").fill("2099-12-31");
+    assert.equal(await p.locator('button[aria-label*="2100-"]').count(), 0);
     assert.deepEqual(outside, []);
     assert.deepEqual(errors, []);
     console.log(width, "passed");

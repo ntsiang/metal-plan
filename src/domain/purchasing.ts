@@ -1,3 +1,4 @@
+import { validate } from "./board.ts";
 import { drops } from "../data/drops.ts";
 import { plateRequest, blockers } from "./supply.ts";
 import { move, workday } from "./calendar.ts";
@@ -12,7 +13,8 @@ export type Offer = {
 };
 export function offers(job: Work, rows: Work[]): Offer[] {
   const p = job.plate;
-  if (!job.pending || job.po || !p) return [];
+  if (!job.pending || job.po || !p || job.slot > job.due || validate(job, []))
+    return [];
   const request = plateRequest(job, p);
   if (!request) return [];
   const results: Offer[] = [];
@@ -35,17 +37,23 @@ export function offers(job: Work, rows: Work[]): Offer[] {
   if (
     rate &&
     p.temper === "T651" &&
+    (!p.origin || p.origin === "US") &&
+    (!p.compliance || p.compliance === "Domestic") &&
+    (!p.spec || p.spec === "ASTM B209") &&
     request.by >= "2027-03-08" &&
     (p.alloy === "6061" || job.quoted)
   ) {
     const unit = Math.ceil(p.t * p.w * p.h * rate);
-    results.push({
-      source: "Cut to size",
-      unit,
-      freight: 32,
-      eta: "2027-03-08",
-      total: unit * p.qty + 32,
-    });
+    const total = unit * p.qty + 32;
+    // Only offer prices that can be persisted as exact whole-dollar amounts.
+    if (unit > 0 && Number.isSafeInteger(total))
+      results.push({
+        source: "Cut to size",
+        unit,
+        freight: 32,
+        eta: "2027-03-08",
+        total,
+      });
   }
   return results.sort((a, b) => a.total - b.total);
 }

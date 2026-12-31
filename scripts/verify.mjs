@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 try {
   const url = "http://127.0.0.1:" + server.httpServer.address().port + "/";
-  for (const suite of ["smoke", "accessibility"]) {
+  for (const suite of ["smoke", "multitab", "accessibility"]) {
     const child = spawn(process.execPath, ["tests/" + suite + ".mjs", url], {
       stdio: "inherit",
     });

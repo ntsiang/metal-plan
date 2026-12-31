@@ -41,3 +41,30 @@ test("Late and nonconforming stock are excluded at confirmation", () => {
   assert.throws(() => order(requests, job.id, "D-172"));
   assert.throws(() => order([{ ...job, slot: "2027-03-05" }], job.id, "D-319"));
 });
+
+test("Cut quotes respect origin, specification and compliance limits", () => {
+  for (const change of [
+    { origin: "CA" },
+    { compliance: "Other" },
+    { spec: "ASTM A240" },
+  ]) {
+    const request = { ...job, plate: { ...job.plate!, ...change } };
+    assert.deepEqual(offers(request, [request]), []);
+  }
+});
+
+test("Offers exclude invalid deadlines, inspection times and nonpersistable prices", () => {
+  for (const request of [
+    { ...job, slot: "invalid" },
+    { ...job, due: "2027-03-01" },
+    { ...job, qa: -1 },
+    {
+      ...large,
+      quoted: true,
+      plate: { ...large.plate!, t: 10000, w: 10000, h: 10000, qty: 10000 },
+    },
+    { ...job, plate: { ...job.plate!, t: 1e-300, w: 1e-300 } },
+  ]) {
+    assert.deepEqual(offers(request, [request]), []);
+  }
+});

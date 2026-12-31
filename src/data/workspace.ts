@@ -20,9 +20,9 @@ export function readOrders(raw: string | null): Work[] {
       : w,
   );
 }
-export function loadOrders() {
+function loadOrders(raw: string | null) {
   try {
-    const rows = readOrders(localStorage.getItem(key)).map((row) => {
+    const rows = readOrders(raw).map((row) => {
       // Old backup estimates did not represent purchases. Hold unknown dates for review.
       const { backup, review, ...w } = row as Work & {
         backup?: string;
@@ -40,11 +40,27 @@ export function loadOrders() {
     return null;
   }
 }
-export function saveOrders(rows: Work[]) {
+// Compare with the exact snapshot this tab opened before replacing local changes.
+export function openWorkspace() {
+  let snapshot: string | null;
   try {
-    localStorage.setItem(key, JSON.stringify(rows));
-    return true;
+    snapshot = localStorage.getItem(key);
   } catch {
-    return false;
+    return { initial: null, save: () => false as const };
   }
+  const initial = loadOrders(snapshot);
+  return {
+    initial,
+    save(rows: Work[]) {
+      try {
+        if (localStorage.getItem(key) !== snapshot) return "conflict" as const;
+        const next = JSON.stringify(rows);
+        localStorage.setItem(key, next);
+        snapshot = next;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
 }

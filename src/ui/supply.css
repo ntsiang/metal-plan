@@ -124,30 +124,23 @@
   text-align: left;
   overflow-wrap: anywhere;
   min-height: 44px;
-}
-.ops .order-list button[aria-current] {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.ops .order-list button {
+  min-width: 0;
   width: 100%;
   margin: 0;
   padding: 14px;
   display: grid;
   gap: 5px;
 }
+.ops .order-list button[aria-current] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .ops .order-list span {
   color: var(--dim);
 }
 .ops .material-options label {
   margin: 12px 0;
-}
-.ops .sgrid .order-list {
-  grid-template-columns: minmax(0, 1fr);
-}
-.ops .sgrid .order-list button {
-  min-width: 0;
 }
 .ops .snav[aria-label="Purchasing"] {
   width: 100%;
@@ -155,9 +148,12 @@
 }
 
 .ops .sgrid .order-list {
+  grid-template-columns: minmax(0, 1fr);
   max-height: 58vh;
   overflow-y: auto;
-  padding: 3px;
+  /* Leave room for the keyboard focus ring at both scroll boundaries. */
+  padding: 4px;
+  scroll-padding: 4px;
 }
 .ops .compact-demand {
   display: block;

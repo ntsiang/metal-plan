@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { date, move } from "../domain/calendar.ts";
 import type { Work } from "../domain/models.ts";
 import { offers, order } from "../domain/purchasing.ts";
@@ -162,6 +162,17 @@ export function Materials({
     .filter((x) => (current ? !!x.po : x.pending))
     .sort((a, b) => a.slot.localeCompare(b.slot));
   const job = jobs.find((x) => x.id === id) ?? jobs[0];
+  const selected = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = selected.current;
+    const list = el?.parentElement;
+    if (!el || !list) return;
+    const item = el.getBoundingClientRect(),
+      bounds = list.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom)
+      list.scrollTop +=
+        item.top - bounds.top - (bounds.height - item.height) / 2;
+  }, [job?.id, current, jobs.length]);
   return (
     <main>
       <div className="lineup">
@@ -203,6 +214,7 @@ export function Materials({
               {jobs.map((x) => (
                 <button
                   key={x.id}
+                  ref={job === x ? selected : undefined}
                   aria-current={job === x ? "true" : undefined}
                   onClick={() => {
                     pick(x.id);

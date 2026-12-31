@@ -27,3 +27,5 @@ Open the local address printed in the terminal. No account or API key is needed.
 Run `npm test` for unit tests. With Google Chrome installed, `npm run verify` also checks TypeScript, builds the app and runs desktop, mobile and accessibility checks.
 
 Independent AI-assisted portfolio project. The Nox API is simulated locally. Inventory, pricing, freight, documents and dates are fictional. The demo uses fixed March 2027 scenarios, exact dimensions, one lot per job and weekday inspection time. Cut pricing uses illustrative volume rates. Pending requests do not poll a service. No orders are transmitted and no machines are controlled.
+
+The test suite includes 10,000 seeded purchase requests across 100 inventory batches. Browser checks cover purchase and scheduling flows, read-only orders, narrow screens and a stale-tab conflict. Use one active tab for edits. Browser storage has no shared server or multi-user locking.

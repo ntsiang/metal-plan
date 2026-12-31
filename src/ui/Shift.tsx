@@ -22,7 +22,7 @@ import type { Work } from "../domain/models.ts";
 import { issue, exchange, exchanges, csv } from "../domain/board.ts";
 import { date, transit, move, workday } from "../domain/calendar.ts";
 import { samples, start, requests } from "../data/samples.ts";
-import { loadOrders, saveOrders } from "../data/workspace.ts";
+import { openWorkspace } from "../data/workspace.ts";
 import { Modal } from "./Modal.tsx";
 import { WorkOrderEditor } from "./WorkOrderEditor.tsx";
 import "./shift.css";
@@ -57,7 +57,8 @@ function download(rows: Work[]) {
 }
 export function Shift() {
   const [view, viewAs] = useState<"Production" | "Materials">("Production");
-  const [initial] = useState(loadOrders);
+  const [{ initial, save }] = useState(openWorkspace);
+  const [conflict, setConflict] = useState(false);
   const [rows, set] = useState(initial ?? [...samples, ...requests]);
   const list = rows.filter((x) => !x.pending);
   const [newRequest, setRequest] = useState<string>();
@@ -107,25 +108,48 @@ export function Shift() {
     msg: string,
     back = false,
   ) {
+    const result = save(next);
+    if (result === "conflict") {
+      setConflict(true);
+      return;
+    }
     history(back ? undo.slice(0, -1) : [...undo.slice(-9), rows]);
     set(next);
-    focus(w);
+    if (!w?.pending) focus(w);
     open(undefined);
     show(undefined);
     ask(false);
     notify(msg);
-    store(saveOrders(next));
+    store(result);
   }
+  if (conflict)
+    return (
+      <div className="ops">
+        <main>
+          <section role="alert">
+            <h1>Schedule changed in another tab</h1>
+            <p>
+              Your last action was not saved. Reload to review the latest orders
+              before trying again.
+            </p>
+            <button onClick={() => window.location.reload()}>
+              Reload latest schedule
+            </button>
+          </section>
+        </main>
+      </div>
+    );
   const undoButton = (
     <button
       disabled={!undo.length}
       onClick={() => {
         const before = undo.at(-1)!;
+        const scheduled = before.filter((x) => !x.pending);
         commit(
           before,
-          before.find((x) => x.id === selected) ??
-            before.find(issue) ??
-            before[0],
+          scheduled.find((x) => x.id === selected) ??
+            scheduled.find(issue) ??
+            scheduled[0],
           "Last change undone",
           true,
         );
@@ -403,7 +427,9 @@ export function Shift() {
                       return (
                         <div className="cell" key={slot}>
                           <span className="compact">{date(slot)}</span>
-                          {job?.pending ? (
+                          {!workday(slot) ? (
+                            <span>Outside calendar</span>
+                          ) : job?.pending ? (
                             <span className="compact-demand">
                               Reserved · {job.id} awaiting order
                             </span>
