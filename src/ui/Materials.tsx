@@ -10,7 +10,6 @@ import "./supply.css";
 type Props = {
   list: Work[];
   save: (w: Work, msg: string) => void;
-  show: (w: Work) => void;
 };
 const empty: Spec = {
   alloy: "",
@@ -24,7 +23,7 @@ const empty: Spec = {
   compliance: "",
   mtr: true,
 };
-function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
+function Plate({ w, save }: Pick<Props, "save"> & { w: Work }) {
   const original = requirement(w);
   const [s, set] = useState(original ?? empty);
   const [ticks, tick] = useState<boolean[]>([]);
@@ -295,9 +294,6 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
             )}
           </>
         )}
-        <button className="primary" onClick={() => show(w)}>
-          View {w.id} on schedule
-        </button>
       </section>
     </>
   );
@@ -305,7 +301,6 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
 export function Materials({
   list,
   save,
-  show,
   w,
   select,
 }: Props & { w: Work; select: (job: Work) => void }) {
@@ -338,7 +333,7 @@ export function Materials({
         </Modal>
       )}
       <div className="sgrid">
-        <Plate key={JSON.stringify(w)} w={w} save={save} show={show} />
+        <Plate key={JSON.stringify(w)} w={w} save={save} />
       </div>
     </>
   );

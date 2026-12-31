@@ -120,10 +120,6 @@ export function Shift() {
         w,
         msg,
       ),
-    show: (w: Work) => {
-      focus(w);
-      viewAs("Production");
-    },
   };
   const target = list.find((w) => w.id === selected) ?? list[0];
   function create(slot = day, machine = machines[0] ?? "CNC 01") {
