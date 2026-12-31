@@ -1,6 +1,6 @@
 import type { Work } from "../domain/models.ts";
 import { validate } from "../domain/board.ts";
-import { samples } from "./samples.ts";
+import { samples, requests } from "./samples.ts";
 // Keep the original storage key so existing schedules survive the product rename.
 const key = "apex.orders.v1";
 
@@ -22,7 +22,20 @@ export function readOrders(raw: string | null): Work[] {
 }
 export function loadOrders() {
   try {
-    return readOrders(localStorage.getItem(key));
+    const rows = readOrders(localStorage.getItem(key)).map((row) => {
+      // Old backup estimates did not represent purchases. Hold unknown dates for review.
+      const { backup, review, ...w } = row as Work & {
+        backup?: string;
+        review?: string;
+      };
+      if (!backup || w.state === "Ready") return w;
+      const original = samples.find((x) => x.id === w.id && x.po === w.po);
+      return original?.eta
+        ? { ...w, eta: original.eta }
+        : { ...w, eta: "", state: "Hold" as const };
+    });
+    if (rows.some((x) => x.pending !== undefined)) return rows;
+    return [...rows, ...requests.filter((x) => !validate(x, rows))];
   } catch {
     return null;
   }

@@ -1,3 +1,4 @@
+import { Inspection } from "./Inspection.tsx";
 import { Materials } from "./Materials.tsx";
 import { useState } from "react";
 import {
@@ -20,7 +21,7 @@ import {
 import type { Work } from "../domain/models.ts";
 import { issue, exchange, exchanges, csv } from "../domain/board.ts";
 import { date, transit, move, workday } from "../domain/calendar.ts";
-import { samples, start } from "../data/samples.ts";
+import { samples, start, requests } from "../data/samples.ts";
 import { loadOrders, saveOrders } from "../data/workspace.ts";
 import { Modal } from "./Modal.tsx";
 import { WorkOrderEditor } from "./WorkOrderEditor.tsx";
@@ -57,7 +58,10 @@ function download(rows: Work[]) {
 export function Shift() {
   const [view, viewAs] = useState<"Production" | "Materials">("Production");
   const [initial] = useState(loadOrders);
-  const [list, set] = useState(initial ?? samples);
+  const [rows, set] = useState(initial ?? [...samples, ...requests]);
+  const list = rows.filter((x) => !x.pending);
+  const [newRequest, setRequest] = useState<string>();
+  const [currentOrder, showOrder] = useState<string>();
   const [saved, store] = useState(initial !== null);
   const [undo, history] = useState<Work[][]>([]);
   const [selected, pick] = useState<string | undefined>(
@@ -103,7 +107,7 @@ export function Shift() {
     msg: string,
     back = false,
   ) {
-    history(back ? undo.slice(0, -1) : [...undo.slice(-9), list]);
+    history(back ? undo.slice(0, -1) : [...undo.slice(-9), rows]);
     set(next);
     focus(w);
     open(undefined);
@@ -131,16 +135,13 @@ export function Shift() {
       Undo
     </button>
   );
-  const props = {
-    list,
-    save: (w: Work, msg: string) =>
-      commit(
-        list.map((x) => (x.id === w.id ? w : x)),
-        w,
-        msg,
-      ),
-  };
-  const target = list.find((w) => w.id === selected) ?? list[0];
+  function update(w: Work, msg: string) {
+    commit(
+      rows.map((x) => (x.id === w.id ? w : x)),
+      w,
+      msg,
+    );
+  }
   function create(slot = day, machine = machines[0] ?? "CNC 01") {
     open({
       id: "",
@@ -184,8 +185,8 @@ export function Shift() {
             key={v}
             aria-current={view === v ? "page" : undefined}
             onClick={() => {
-              if (v === "Materials" && view === "Production" && active)
-                pick(active.id);
+              setRequest(undefined);
+              showOrder(undefined);
               viewAs(v);
             }}
           >
@@ -202,34 +203,34 @@ export function Shift() {
         </p>
       </details>
       {view === "Materials" && (
-        <main>
-          {target ? (
-            <>
-              <Materials
-                {...props}
-                w={target}
-                select={focus}
-                undo={undoButton}
-                swap={(partner) => {
-                  const next = exchange(target, partner, list).map((x) =>
-                    x.id === target.id ? { ...x, review: undefined } : x,
-                  );
-                  commit(
-                    next,
-                    next.find((x) => x.id === target.id),
-                    "Shifts swapped · original order retained",
-                  );
-                }}
-              />
-              <p role="status">
-                {!saved && "Changes may not persist. "}
-                {message}
-              </p>
-            </>
-          ) : (
-            <p>Add a work order in Production first.</p>
-          )}
-        </main>
+        <Materials
+          key={currentOrder ?? newRequest}
+          initial={currentOrder}
+          requestId={newRequest}
+          rows={rows}
+          create={() =>
+            open({
+              id: "",
+              machine: "CNC 01",
+              name: "",
+              slot: "2027-03-11",
+              due: "2027-03-11",
+              po: "",
+              pending: true,
+              material: "",
+              state: "Hold",
+              qa: 1,
+              eta: "",
+            })
+          }
+          save={(w) => {
+            update(
+              w,
+              w.pending ? "Quote requested" : w.po + " · Simulated purchase",
+            );
+            if (!w.pending) history([]);
+          }}
+        />
       )}
       {view === "Production" && (
         <main>
@@ -253,13 +254,13 @@ export function Shift() {
                 onClick={() => {
                   for (const d of dates)
                     for (const m of machines)
-                      if (!list.some((w) => w.machine === m && w.slot === d))
+                      if (!rows.some((w) => w.machine === m && w.slot === d))
                         return create(d, m);
                   create(day, "");
                 }}
               >
                 <Plus />
-                New order
+                Log existing order
               </button>
             </div>
           </div>
@@ -396,13 +397,17 @@ export function Shift() {
                       {machine}
                     </div>
                     {dates.map((slot) => {
-                      const job = list.find(
+                      const job = rows.find(
                         (w) => w.machine === machine && w.slot === slot,
                       );
                       return (
                         <div className="cell" key={slot}>
                           <span className="compact">{date(slot)}</span>
-                          {job ? (
+                          {job?.pending ? (
+                            <span className="compact-demand">
+                              Reserved · {job.id} awaiting order
+                            </span>
+                          ) : job ? (
                             visible.includes(job) ? (
                               <button
                                 aria-description={machine + " " + date(slot)}
@@ -477,11 +482,8 @@ export function Shift() {
                   <dl>
                     {[
                       ["Material", active.material],
-                      ["Original order", active.po || "—"],
-                      ...(active.backup
-                        ? [["Simulated backup", active.backup]]
-                        : []),
-                      ...(active.review ? [["Follow-up", active.review]] : []),
+                      ["Purchase order", active.po || "—"],
+                      ...(active.source ? [["Source", active.source]] : []),
                       ["Shift", date(active.slot)],
                       ["Finish by", date(active.due)],
                       ...(active.state === "Inbound"
@@ -535,15 +537,29 @@ export function Shift() {
                         : "Within schedule. Confirm inspection before release."}
                     </p>
                   )}
-                  <button
-                    onClick={() => {
-                      pick(active.id);
-                      viewAs("Materials");
-                      window.scrollTo(0, 0);
-                    }}
-                  >
-                    Review materials
-                  </button>
+                  {active.po && (
+                    <button
+                      onClick={() => {
+                        showOrder(active.id);
+                        viewAs("Materials");
+                        window.scrollTo(0, 0);
+                      }}
+                    >
+                      View purchase order
+                    </button>
+                  )}
+                  {active.state !== "Ready" && (
+                    <Inspection
+                      key={JSON.stringify(active)}
+                      job={active}
+                      release={() =>
+                        update(
+                          { ...active, state: "Ready", eta: "" },
+                          "Kit released",
+                        )
+                      }
+                    />
+                  )}
                   <button
                     className="note"
                     onClick={() => {
@@ -588,17 +604,21 @@ export function Shift() {
       {edit && (
         <WorkOrderEditor
           initial={edit}
-          list={list}
+          list={rows}
           close={() => open(undefined)}
-          save={(w) =>
+          save={(w) => {
+            if (w.pending) {
+              showOrder(undefined);
+              setRequest(w.id);
+            }
             commit(
-              [...list.filter((x) => x.id !== edit.id), w],
+              [...rows.filter((x) => x.id !== edit.id), w],
               w,
               w.id + " saved",
-            )
-          }
+            );
+          }}
           remove={() => {
-            const next = list.filter((w) => w.id !== edit.id);
+            const next = rows.filter((w) => w.id !== edit.id);
             commit(next, next[0], edit.id + " removed");
           }}
         />
@@ -606,8 +626,8 @@ export function Shift() {
       {reset && (
         <Modal name="Reset workspace?" close={() => ask(false)}>
           <p>
-            Replace your local orders with the eight sample jobs. Export a CSV
-            first if you need a copy.
+            Restore eight production jobs and three unordered requests. This
+            replaces local changes.
           </p>
           <div className="tools">
             <button onClick={() => ask(false)}>Cancel</button>
@@ -615,7 +635,13 @@ export function Shift() {
               className="primary"
               onClick={() => {
                 viewAs("Production");
-                commit(samples, samples[3], "Sample schedule restored");
+                setRequest(undefined);
+                showOrder(undefined);
+                commit(
+                  [...samples, ...requests],
+                  samples[3],
+                  "Sample schedule restored",
+                );
               }}
             >
               Reset schedule
@@ -647,7 +673,10 @@ export function Shift() {
             <button
               className="primary"
               onClick={() => {
-                const next = exchange(active, preview, list);
+                const next = [
+                  ...exchange(active, preview, list),
+                  ...rows.filter((x) => x.pending),
+                ];
                 commit(
                   next,
                   next.find((w) => w.id === preview.id),

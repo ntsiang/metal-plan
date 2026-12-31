@@ -14,12 +14,18 @@ export function validate(w: Work, others: Work[]) {
   if (!/^[A-Za-z0-9_-]{1,24}$/.test(w.id))
     return "Use up to 24 letters, numbers, hyphens or underscores for the job ID.";
   if (
-    [w.backup, w.review].some(
-      (v) => v !== undefined && (typeof v !== "string" || v.length > 80),
-    ) ||
-    (w.backup && !w.plate)
+    (w.pending !== undefined && typeof w.pending !== "boolean") ||
+    (w.quoted !== undefined && typeof w.quoted !== "boolean") ||
+    (w.pending && (w.po || !w.plate || w.source || w.eta)) ||
+    (w.source !== undefined &&
+      (typeof w.source !== "string" ||
+        !w.po ||
+        !w.plate ||
+        !Number.isSafeInteger(w.total) ||
+        !w.total ||
+        w.total < 0))
   )
-    return "Invalid material decision.";
+    return "Invalid purchase record.";
   if (w.plate !== undefined) {
     const p = w.plate;
     if (
@@ -83,7 +89,7 @@ export function csv(rows: Work[]) {
   const cell = (s: string) =>
     '"' + (/^[=+@\-\t\r]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"';
   return [
-    "Job,Part,Machine,Shift,Deadline,Material,PO,State,ETA,Inspection weekdays,Issue,Simulated backup,Follow-up",
+    "Job,Part,Machine,Shift,Deadline,Material,PO,State,ETA,Inspection weekdays,Issue,Source,Simulated total",
     ...rows.map((w) =>
       [
         w.id,
@@ -97,8 +103,8 @@ export function csv(rows: Work[]) {
         w.eta,
         String(w.qa),
         issue(w),
-        w.backup ?? "",
-        w.review ?? "",
+        w.source ?? "",
+        String(w.total ?? ""),
       ]
         .map(cell)
         .join(","),

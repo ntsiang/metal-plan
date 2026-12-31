@@ -44,9 +44,10 @@ try {
     await button("Save order").click();
     await p.getByText("Supervisor review needed").waitFor();
     await button("Undo").click();
-    await button("New order").click();
+    await button("Log existing order").click();
     await p.getByLabel("Job ID").fill("A55");
     await p.getByLabel("Part name").fill("Drive plate");
+    await p.getByLabel("Supplier / purchase order").fill("PO-901");
     await p.getByLabel("Material / size").fill("6061");
     await p.getByLabel("Machine", { exact: true }).fill("CNC 01");
     await button("Save order").click();
@@ -57,74 +58,70 @@ try {
     await p.getByText("1 of 1 matching orders shown").waitFor();
     await checkWidth();
     await button("Edit").click();
-    await button("Remove").click();
-    await button("Confirm removal").click();
+    assert.ok(await p.getByLabel("Expected arrival").isDisabled());
+    await button("Cancel").click();
     await button("Reset").click();
     await button("Reset schedule").click();
-    await checkWidth();
-    await button("Edit").click();
-    await p.getByLabel("Expected arrival").fill("2027-03-04");
-    await button("Save order").click();
-    await p.getByText(/0 at risk/).waitFor();
-    await button("Undo").click();
     await button("At risk (1)").click();
     await p.locator(".risklist button").click();
     await checkWidth();
     await button("At risk (1)").click();
     await button("Preview swap · J12").waitFor();
-    await button("Review materials").click();
-    const changeJob = async (id) => {
-      await p.getByRole("button", { name: /^Change work order/ }).click();
-      const dialog = p.getByRole("dialog", { name: "Choose work order" });
-      await dialog
-        .getByRole("button", { name: new RegExp("^" + id + " ·") })
-        .click();
-      await p.getByText("SHOP WORK ORDER · " + id).waitFor();
+    await button("View purchase order").click();
+    await p.getByRole("heading", { name: /PO-410/ }).waitFor();
+    const readonly = async () => {
+      assert.equal(
+        await p
+          .locator(
+            "main input, main select, main textarea, main section:nth-child(2) button",
+          )
+          .count(),
+        0,
+      );
+      await checkWidth();
     };
-    await changeJob("J42");
-    await p.getByText("No lot meets every requirement.").waitFor();
-    await changeJob("J40");
-    await button("Production").click();
-    await p.locator("#inspector").getByText("Spindle brackets").waitFor();
-    await button("Materials").click();
-    await changeJob("J41");
-    assert.equal(await p.getByText(/sandbox|price a batch/i).count(), 0);
-    await p.getByText("Nox API · Simulated").waitFor();
-    await p.getByText(/demo assumptions/).waitFor();
-    await p.getByText(/Meets requirements/).waitFor();
-    await p.getByText(/Fails these checks: Late arrival/).waitFor();
+    await readonly();
+    await button("Needs ordering").click();
+    await p.getByText("NoxDrops · D-319 · $121 total").waitFor();
     await checkWidth();
-    await p.getByText("D-204 · $137 total").waitFor();
-    await p.getByText(/Edit plate requirement/).click();
-    await p.getByLabel("Pieces", { exact: true }).fill("2");
-    p.once("dialog", (dialog) => dialog.accept());
-    await button("Save requirement").click();
-    await p.getByText("No lot meets every requirement.").waitFor();
-    await button("Undo").click();
-    await button("Review exception · D-172").click();
-    await button("Flag for document verification").click();
-    await p.getByText(/Follow-up · Document verification/).waitFor();
-    await button("Undo").click();
-    await button("Review exception · D-452").click();
-    await button("Flag for engineering review").waitFor();
+    await p.getByRole("button", { name: /J49 · Clamp inserts/ }).click();
+    await button("Simulate quote request").click();
+    await button("Review Cut to size").waitFor();
+    await p.getByRole("button", { name: /J50 · Pump covers/ }).click();
+    await p.getByText(/Awaiting pricing. No purchase/).waitFor();
+    await p.getByRole("button", { name: /J48 · Fixture riser/ }).click();
+    await button("Review D-319").click();
     await button("Cancel").click();
-    await button("Review exception · D-319").click();
-    await button("Confirm shift swap").click();
-    await button("Select backup · D-319").waitFor();
-    await button("Undo").click();
-    await p.getByText("No backup selected.").waitFor();
-    await button("Select backup · D-204").click();
-    await button("Confirm backup").click();
-    const plan = p.getByRole("region", { name: "Current supply plan" });
-    await plan.getByText("Selected backup · D-204 · $137 total").waitFor();
-    await plan.getByText(/PO-410 remains open/).waitFor();
-    assert.equal(await p.locator(".backups").getByText(/D-204/).count(), 0);
-    await checkWidth();
+    await button("Review D-319").click();
+    await button("Simulate purchase").click();
+    await p.getByRole("heading", { name: /SIM-J48/ }).waitFor();
+    await readonly();
+    await button("Needs ordering").click();
+    assert.equal(
+      await p.getByRole("button", { name: /J48 · Fixture riser/ }).count(),
+      0,
+    );
+    await button("New material request").click();
+    await p.getByLabel("Job ID").fill("N51");
+    await p.getByLabel("Part name").fill("Clamp base");
+    await button("Save request").click();
+    await p.getByRole("button", { name: /N51 · Clamp base/ }).click();
+    assert.equal(await button("Review D-319").count(), 0);
+    await button("Review D-204").waitFor();
+    await p.reload();
+    await button("Materials").click();
+    await button("Current orders").click();
+    await p.getByRole("button", { name: /J48 · Fixture riser/ }).click();
+    await p.getByRole("heading", { name: /SIM-J48/ }).waitFor();
+    await readonly();
     await button("Production").click();
-    await p.getByText(/0 at risk/).waitFor();
-    await button("Undo").click();
-    await button("Review materials").click();
-    await button("Select backup · D-204").waitFor();
+    await p.getByLabel("Search work orders").fill("J48");
+    await p
+      .locator("#inspector")
+      .getByText(/SIM-J48/)
+      .waitFor();
+    await button("Reset").click();
+    await button("Reset schedule").click();
     await p.getByText("Receiving and inspection").click();
     assert.ok(await button("Release kit").isDisabled());
     for (const name of [

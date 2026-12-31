@@ -84,3 +84,33 @@ export function requirement(w: Work): Spec | undefined {
   );
   return matchesSample ? plateSpecs[w.id] : undefined;
 }
+
+export const requests: Work[] = [
+  {
+    ...seed("J48", "Fixture riser", 1, 3, "6061-T651", ""),
+    pending: true,
+    plate: plateSpecs.J41,
+  },
+  {
+    ...seed("J49", "Clamp inserts", 2, 4, "7075-T651", ""),
+    pending: true,
+    plate: plateSpecs.J42,
+  },
+  {
+    ...seed("J50", "Pump covers", 3, 6, "304 stainless", ""),
+    pending: true,
+    quoted: true,
+    plate: {
+      alloy: "304",
+      temper: "Annealed",
+      t: 0.25,
+      w: 10,
+      h: 12,
+      qty: 2,
+      mtr: true,
+      origin: "US",
+      compliance: "Domestic",
+      spec: "ASTM A240",
+    },
+  },
+];

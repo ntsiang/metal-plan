@@ -8,10 +8,13 @@ try {
     await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     for (const action of [
       "",
-      "New order",
+      "Log existing order",
       "Preview swap · J12",
       "Reset",
       "Materials",
+      "New material request",
+      "Review D-319",
+      "Current orders",
     ]) {
       if (action)
         await p

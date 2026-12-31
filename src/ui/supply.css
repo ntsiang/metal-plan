@@ -56,29 +56,6 @@
 .ops .sgrid button {
   margin: 6px 6px 0 0;
 }
-.ops .sgrid input:not([type="checkbox"]),
-.ops .sgrid select {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  background: #101216;
-  border: 1px solid #525b67;
-  color: white;
-  padding: 9px;
-  border-radius: 5px;
-  margin-top: 5px;
-}
-.ops .sgrid input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  vertical-align: middle;
-  accent-color: var(--gold);
-}
-.ops .specgrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 12px;
-}
 .ops .sgrid .lot {
   padding: 14px 0;
   border-top: 1px solid var(--edge);
@@ -87,9 +64,6 @@
 @media (max-width: 800px) {
   .ops .sgrid {
     grid-template-columns: 100%;
-  }
-  .ops .specgrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ops .sgrid section {
     padding: 14px;
@@ -155,25 +129,44 @@
   border-color: var(--gold);
   color: var(--gold);
 }
-.ops .backups .lot {
-  margin-top: 8px;
-}
-.ops .supply-plan {
-  display: grid;
-  gap: 7px;
-  margin: 16px 0;
-  padding: 16px;
-  background: #182633;
-  border: 1px solid #38536a;
-  border-left: 4px solid #93ceff;
-  border-radius: 8px;
-}
-.ops .supply-plan small {
-  color: #abd9ff;
-}
-.ops .supply-plan strong {
-  font-size: 17px;
-}
-.ops .supply-plan p {
+
+.ops .order-list button {
+  width: 100%;
   margin: 0;
+  padding: 14px;
+  display: grid;
+  gap: 5px;
+}
+.ops .order-list span {
+  color: var(--dim);
+}
+.ops .material-options label {
+  margin: 12px 0;
+}
+.ops .sgrid .order-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ops .sgrid .order-list button {
+  min-width: 0;
+}
+.ops .snav[aria-label="Purchasing"] {
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.ops .sgrid .order-list {
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 3px;
+}
+.ops .compact-demand {
+  display: block;
+  padding: 10px;
+  color: var(--dim);
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .ops .sgrid .order-list {
+    max-height: 215px;
+  }
 }

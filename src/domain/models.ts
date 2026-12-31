@@ -14,8 +14,10 @@ export type Spec = Blank & {
 };
 export type Work = {
   plate?: Spec;
-  backup?: string;
-  review?: string;
+  pending?: boolean;
+  quoted?: boolean;
+  source?: string;
+  total?: number;
   id: string;
   name: string;
   machine: string;

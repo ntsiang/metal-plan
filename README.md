@@ -1,47 +1,29 @@
-# Metal Plan | Planning around late metal deliveries
+# Metal Plan
 
-A machine shop buys metal from a supplier like Nox Metals and turns it into parts for customers. Each job has a machine reserved for a specific day. If the metal arrives late, the person planning the work has to decide whether to change the schedule or source a replacement.
+Metal Plan helps a machine shop buy plate for upcoming jobs and schedule work around deliveries. A buyer compares simulated Nox offers against the shop’s specifications and inspection deadline. Once a purchase order exists, the planner works with that delivery.
 
-Metal Plan helps that planner answer one question. **Should we buy earlier stock or move another job into the shift?**
+## Run locally
 
-The **Production** page shows which jobs are at risk. It adds the shop’s inspection time to the expected delivery date and checks whether another job can take the shift. The **Materials** page compares replacement stock by price, delivery date and the job’s material requirements.
-
-## The example you’ll see
-
-Machine 2 is booked to make a base plate on Friday. The aluminum arrives Friday, but the shop needs one working day to inspect it. That means the earliest the shop can start is Monday.
-
-Monday’s job uses the same machine, and its material has already passed inspection. The planner can compare buying a replacement plate for $137 with switching the two jobs.
-
-| Machine 2 | Friday | Monday |
-| --- | --- | --- |
-| Original schedule | Job 41 is waiting for inspection | Job 12 makes spacers |
-| Proposed schedule | Job 12 makes spacers | Job 41 makes the base plate |
-
-## Run the demo
-
-Install Node.js 24 or newer. Open a terminal in the project folder and run
+Use Node.js 24 or newer. In the project folder run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address printed in the terminal. For a one-page walkthrough, open [docs/reviewer.html](docs/reviewer.html) in a browser from your local copy. The sample schedule loads automatically. No sign-in or API key is needed.
+Open the local address printed in the terminal. No account or API key is needed. A [visual walkthrough](docs/reviewer.html) is included. Open it in a browser from your local copy.
 
-1. In **Production**, select **J41** (Job 41) on **CNC 02** (Machine 2). Compare the booked shift with the earliest start.
-2. Select **Review materials**. Under **Select backup · D-204**, check the $137 total and choose **Confirm backup**. Production now expects the plate on Thursday. The Friday shift fits, but inspection is still required. Select **Undo** in Materials.
-3. Choose **Review exception · D-319**. This $121 plate arrives Friday, just like the original order. **Confirm shift swap** moves Job 12 to Friday and Job 41 to Monday. Open **Production** to see **0 at risk** with the original order. Both shifts change together.
+## Try the workflow
 
-## Other decisions to try
+1. Open **Materials → Needs ordering**. Job 48 needs one 6061-T651 plate by March 9. Compare two leftover plates (NoxDrops) with a standard cut-to-size quote. Prices include freight.
+2. Choose **Review D-319 → Simulate purchase**. The $121 order opens in **Current orders**, a read-only view. Job 48 leaves the purchasing queue and appears in **Production** with an expected arrival of March 5.
+3. Return to **Needs ordering**. Job 49 needs four plates and the available lot only has three. Select **Simulate quote request** to see a full-quantity quote. Job 50 shows how a request looks while pricing is pending.
+4. In **Production**, select **At risk** and Job 41. Its existing order arrives Friday, March 5. Inspection takes one business day. Choose **Preview swap · J12 → Apply swap** to run the inspected spacer job Friday and Job 41 Monday. Both deadlines hold.
 
-Use **Undo** before trying another option. **Reset → Reset schedule** in Production restores the sample jobs. Changes persist in this browser, while Undo lasts until reload.
+**New material request** reserves a machine shift while the buyer sources plate. **Log existing order** records a purchase already made. Receiving and inspection happen in Production. **Reset → Reset schedule** restores the eight ordered jobs and three requests, replacing browser-local edits.
 
-- **D-172** lacks documentation. **D-452** has the wrong alloy and size. Review either exception to flag a follow-up locally. One flag is kept per job. No request is sent and the failed checks still apply.
-- **Edit plate requirement** lets the shop enter an approved revision. Saving clears the supply estimate, backup and flag, puts the job on hold and checks stock again. The prototype assumes approval happened outside the app.
-- A selected backup allocates pieces locally and updates the expected arrival. The original purchase order stays open. The displayed price covers replacement material and freight only. It excludes any cost of cancelling or keeping the original order.
+## Verify and scope
 
-## Tests and scope
+Run `npm test` for unit tests. With Google Chrome installed, `npm run verify` also checks TypeScript, builds the app and runs desktop, mobile and accessibility checks.
 
-Run `npm test` for unit tests. With Google Chrome installed, `npm run verify` also checks types, builds the app and runs browser and accessibility tests.
-
-This independent, AI-assisted prototype uses fictional jobs and a simulated NoxDrops stock listing. Unit prices and inventory are examples. Freight, arrival dates and mill report availability are scenario assumptions. It saves changes in your browser. It has no live connection to Nox and cannot place orders or operate machines.
+Independent AI-assisted portfolio project. The Nox API is simulated locally. Inventory, pricing, freight, documents and dates are fictional. The demo uses fixed March 2027 scenarios, exact dimensions, one lot per job and weekday inspection time. Cut pricing uses illustrative volume rates. Pending requests do not poll a service. No orders are transmitted and no machines are controlled.
