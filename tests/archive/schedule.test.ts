@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { review } from "../src/archive/schedule.ts";
+import { review } from "../../src/archive/schedule.ts";
 test("a Thursday arrival is still feasible", () =>
   assert.equal(review(1, true, true).conflict, false));
 test("Friday arrival clears Monday and enables a swap", () => {

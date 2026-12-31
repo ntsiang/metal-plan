@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { date, transit, type Job } from "../buy.ts";
+import type { Job } from "../domain/models.ts";
+import { date, transit } from "../domain/calendar.ts";
 import "./shop.css";
 export function Shop({
   req,
@@ -81,7 +82,7 @@ export function Shop({
   return (
     <main className="shop">
       <div className="bar">
-        <small>APEX PRECISION / MAR 01, 2027</small>
+        <small>METAL PLAN / MAR 01, 2027</small>
         <button onClick={reset}>Reset shop</button>
       </div>
       <h1>

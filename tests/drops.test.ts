@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validBlank, drops } from "../src/nox.ts";
+import { validBlank } from "../src/domain/plate.ts";
+import { drops } from "../src/data/drops.ts";
 const sample = drops[0];
 test("stock identifiers are unique", () =>
   assert.equal(new Set(drops.map((d) => d.id)).size, drops.length));

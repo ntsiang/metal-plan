@@ -1,5 +1,5 @@
 import { Materials } from "./Materials.tsx";
-import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
+import { useState } from "react";
 import {
   Plus,
   ChevronLeft,
@@ -15,202 +15,17 @@ import {
   CalendarDays,
   ClipboardList,
   Pencil,
-  X,
   Factory,
 } from "lucide-react";
-import {
-  type Work,
-  samples,
-  start,
-  move,
-  validate,
-  workday,
-  issue,
-  exchange,
-  exchanges,
-  csv,
-} from "./board.ts";
-import { date, transit } from "./buy.ts";
-
+import type { Work } from "../domain/models.ts";
+import { issue, exchange, exchanges, csv } from "../domain/board.ts";
+import { date, transit, move, workday } from "../domain/calendar.ts";
+import { samples, start } from "../data/samples.ts";
+import { loadOrders, saveOrders } from "../data/workspace.ts";
+import { Modal } from "./Modal.tsx";
+import { WorkOrderEditor } from "./WorkOrderEditor.tsx";
 import "./shift.css";
 
-const key = "apex.orders.v1";
-function load() {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return samples;
-    const data: Work[] = JSON.parse(raw);
-    if (
-      !Array.isArray(data) ||
-      data.some((w, i) => validate(w, data.slice(0, i)))
-    )
-      throw Error();
-    // Preserve edits to the original spacer sample without colliding with custom IDs.
-    if (data.some((w) => w.id.toUpperCase() === "J12")) return data;
-    return data.map((w) =>
-      w.id === "B12" && w.name === "Fixture spacers" && w.po === "PO-396"
-        ? { ...w, id: "J12" }
-        : w,
-    );
-  } catch {
-    return null;
-  }
-}
-function Modal({
-  name,
-  close,
-  children,
-}: {
-  name: string;
-  close: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog ref={ref} onCancel={close} aria-label={name}>
-      <div className="lineup">
-        <h2>{name}</h2>
-        <button aria-label="Close" onClick={close}>
-          <X />
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
-function Editor({
-  initial,
-  list,
-  save,
-  remove,
-  close,
-}: {
-  initial: Work;
-  list: Work[];
-  save: (w: Work) => void;
-  remove: () => void;
-  close: () => void;
-}) {
-  const [w, set] = useState(initial),
-    [err, error] = useState(""),
-    [confirm, ask] = useState(false);
-  function field(
-    k: Exclude<keyof Work, "state" | "plate">,
-    label: string,
-    type = "text",
-  ) {
-    return (
-      <label>
-        {label}
-        <input
-          type={type}
-          maxLength={80}
-          value={Number.isNaN(w[k]) ? "" : w[k]}
-          onChange={(e) => {
-            error("");
-            set({
-              ...w,
-              ...(k === "material"
-                ? {
-                    plate: undefined,
-                    ...(initial.id ? { state: "Hold" as const } : {}),
-                  }
-                : {}),
-              [k]: type === "number" ? e.target.valueAsNumber : e.target.value,
-            });
-          }}
-        />
-      </label>
-    );
-  }
-  return (
-    <Modal
-      name={initial.id ? "Edit work order" : "New work order"}
-      close={close}
-    >
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          const next = {
-            ...w,
-            id: w.id.trim(),
-            material: w.material.trim(),
-            po: w.po.trim(),
-            machine: w.machine.trim().toUpperCase(),
-            name: w.name.trim(),
-          };
-          const msg = validate(
-            next,
-            list.filter((x) => x.id !== initial.id),
-          );
-          if (msg) error(msg);
-          else save(next);
-        }}
-      >
-        <div className="fields">
-          {field("id", "Job ID")}
-          {field("name", "Part name")}
-          {field("machine", "Machine")}
-          {field("slot", "Scheduled shift", "date")}
-          {field("due", "Finish by", "date")}
-          {field("material", "Material / size")}
-          {field("po", "Supplier / purchase order")}
-          <label>
-            Material status
-            <select
-              value={w.state}
-              onChange={(e) =>
-                set({ ...w, state: e.target.value as Work["state"] })
-              }
-            >
-              {["Ready", "Inbound", "Hold"].map((x) => (
-                <option
-                  disabled={
-                    x === "Ready" &&
-                    (initial.state !== "Ready" ||
-                      initial.material !== w.material)
-                  }
-                  key={x}
-                >
-                  {x}
-                </option>
-              ))}
-            </select>
-          </label>
-          {w.state === "Inbound" && (
-            <>
-              {field("eta", "Expected arrival", "date")}
-              {field("qa", "Inspection time (business days)", "number")}
-            </>
-          )}
-        </div>
-        <p>One shift per machine per weekday. A new machine name adds a row.</p>
-        {err && <p role="alert">{err}</p>}
-        <div className="lineup">
-          {initial.id && (
-            <button
-              className="danger"
-              type="button"
-              onClick={() => (confirm ? remove() : ask(true))}
-            >
-              {confirm ? "Confirm removal" : "Remove"}
-            </button>
-          )}
-          <button type="button" onClick={close}>
-            Cancel
-          </button>
-          <button className="primary">Save order</button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
 function badge(w: Work) {
   const risk = issue(w);
   return (
@@ -235,13 +50,13 @@ function download(rows: Work[]) {
   a.href = URL.createObjectURL(
     new Blob([csv(rows)], { type: "text/csv;charset=utf-8" }),
   );
-  a.download = "apex-work-orders.csv";
+  a.download = "metal-plan-work-orders.csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 export function Shift() {
-  const [view, viewAs] = useState("Production");
-  const [initial] = useState(load);
+  const [view, viewAs] = useState<"Production" | "Materials">("Production");
+  const [initial] = useState(loadOrders);
   const [list, set] = useState(initial ?? samples);
   const [saved, store] = useState(initial !== null);
   const [undo, history] = useState<Work[][]>([]);
@@ -295,12 +110,7 @@ export function Shift() {
     show(undefined);
     ask(false);
     notify(msg);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      store(true);
-    } catch {
-      store(false);
-    }
+    store(saveOrders(next));
   }
   const props = {
     list,
@@ -341,7 +151,7 @@ export function Shift() {
       <header>
         <strong>
           <i />
-          APEX PRECISION
+          METAL PLAN
         </strong>
         <div className="tools">
           <span>
@@ -354,7 +164,7 @@ export function Shift() {
         </div>
       </header>
       <nav className="snav" aria-label="Workspace">
-        {["Production", "Materials"].map((v) => (
+        {(["Production", "Materials"] as const).map((v) => (
           <button
             key={v}
             aria-current={view === v ? "page" : undefined}
@@ -746,7 +556,7 @@ export function Shift() {
         </main>
       )}
       {edit && (
-        <Editor
+        <WorkOrderEditor
           initial={edit}
           list={list}
           close={() => open(undefined)}

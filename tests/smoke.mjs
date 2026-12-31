@@ -33,6 +33,8 @@ try {
         ),
       );
     await p.getByRole("heading", { name: "Production schedule" }).waitFor();
+    assert.match(await p.title(), /Metal Plan/);
+    await p.getByText("METAL PLAN", { exact: true }).waitFor();
     await checkWidth();
     await button("Preview swap · J12").click();
     await button("Apply swap").click();

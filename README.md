@@ -1,8 +1,8 @@
-# Apex Precision | Planning around late metal deliveries
+# Metal Plan | Planning around late metal deliveries
 
 A machine shop buys metal from a supplier like Nox Metals and turns it into parts for customers. Each job has a machine reserved for a specific day. If the metal arrives late, the person planning the work has to decide what to run instead.
 
-Apex Precision helps that planner answer one question. **Can we keep the machine busy and finish both jobs on time without buying more metal?**
+Metal Plan helps that planner answer one question. **Can we keep the machine busy and finish both jobs on time without buying more metal?**
 
 The **Production** page shows which jobs are at risk. It adds the shop’s inspection time to the expected delivery date and checks whether another job can take the shift. The **Materials** page compares replacement stock by price, delivery date and the job’s material requirements.
 
@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed in the terminal. The sample schedule loads automatically. No sign-in or API key is needed.
+Open the address printed in the terminal. For a one-page walkthrough, open [docs/reviewer.html](docs/reviewer.html) in a browser from your local copy. The sample schedule loads automatically. No sign-in or API key is needed.
 
 1. In **Production**, select **J41** (Job 41) on **CNC 02** (Machine 2). Compare the booked shift with the earliest start.
 2. Select **Review materials**. The $137 option includes delivery by Thursday, leaving time for inspection. The other options show why they were ruled out.

@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
-import { date, evaluate, jobs, transit, type Job } from "../buy.ts";
+import { evaluate } from "./buy.ts";
+import { jobs } from "../data/samples.ts";
+import type { Job } from "../domain/models.ts";
+import { date, transit } from "../domain/calendar.ts";
 import "./buyer.css";
 import { Shop } from "./Shop";
 export function Buyer({

@@ -1,67 +1,7 @@
-// A local projection of quote and shop data, not a network client.
-export type Blank = {
-  alloy: string;
-  temper: string;
-  t: number;
-  w: number;
-  h: number;
-  qty: number;
-};
-export type Job = Blank & {
-  id: string;
-  name: string;
-  by: string;
-  mtr: boolean;
-};
-export const jobs: Job[] = [
-  {
-    id: "J41",
-    name: "Fixture base",
-    alloy: "6061",
-    temper: "T651",
-    t: 1,
-    w: 12,
-    h: 18,
-    qty: 1,
-    by: "2027-03-04",
-    mtr: true,
-  },
-  {
-    id: "J42",
-    name: "Clamp plates",
-    alloy: "7075",
-    temper: "T651",
-    t: 0.5,
-    w: 6,
-    h: 10,
-    qty: 4,
-    by: "2027-03-08",
-    mtr: true,
-  },
-];
+import { transit } from "../domain/calendar.ts";
+import { jobs } from "../data/samples.ts";
+import type { Job, Blank } from "../domain/models.ts";
 export const today = "2027-03-01";
-export const date = (s: string) =>
-  new Date(s + "T00:00:00Z").toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-export function transit(ship: string, days: number) {
-  const d = new Date(ship + "T00:00:00Z");
-  if (
-    !Number.isInteger(days) ||
-    days < 0 ||
-    days > 60 ||
-    !Number.isFinite(d.valueOf())
-  )
-    throw Error("Invalid transit estimate");
-  while (days > 0) {
-    d.setUTCDate(d.getUTCDate() + 1);
-    if (d.getUTCDay() % 6) days--;
-  }
-  return d.toISOString().slice(0, 10);
-}
 type Shipment = {
   quote_id: string;
   option_id: string;

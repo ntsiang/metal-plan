@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  samples,
-  move,
-  workday,
   issue,
   exchanges,
   exchange,
   validate,
   csv,
-} from "../src/board.ts";
+} from "../src/domain/board.ts";
+import { samples } from "../src/data/samples.ts";
+import { move, workday } from "../src/domain/calendar.ts";
 const job = samples[3],
   other = samples[4];
 test("weekend navigation and leap days", () => {
@@ -83,4 +82,10 @@ test("malformed saved plate data fails validation", () => {
   assert.ok(
     validate({ ...job, plate: { ...plate, spec: "x".repeat(41) } }, []),
   );
+});
+test("weekday offsets count from the first working day after a weekend", () => {
+  assert.equal(move("2027-03-06", 5), "2027-03-12");
+  assert.equal(move("2027-03-07", -5), "2027-03-01");
+  assert.throws(() => move("2027-03-05", 0.5));
+  assert.throws(() => move("invalid", 1));
 });

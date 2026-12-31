@@ -1,16 +1,10 @@
-import { date } from "./buy.ts";
+import { date, move } from "../domain/calendar.ts";
 import { useState } from "react";
-import { move, type Work } from "./board.ts";
+import { requirement } from "../data/samples.ts";
+import type { Work, Spec } from "../domain/models.ts";
+import { drops } from "../data/drops.ts";
 
-import {
-  checks,
-  cleared,
-  requirement,
-  line,
-  blockers,
-  drops,
-  type Spec,
-} from "./supply.ts";
+import { checks, cleared, plateRequest, blockers } from "../domain/supply.ts";
 import "./supply.css";
 type Props = {
   list: Work[];
@@ -35,9 +29,9 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
   const [ticks, tick] = useState<boolean[]>([]);
   const manual = !original && JSON.stringify(s) === JSON.stringify(empty);
   const dirty = JSON.stringify(original) !== JSON.stringify(s);
-  const j = line(w, s);
-  const matches = j
-    ? drops.map((d) => ({ d, reasons: blockers({ ...s, ...j }, d) }))
+  const request = plateRequest(w, s);
+  const matches = request
+    ? drops.map((d) => ({ d, reasons: blockers(request, d) }))
     : [];
   const eligible = matches
     .filter((x) => !x.reasons.length)
@@ -154,7 +148,7 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
             review.
           </p>
           <button
-            disabled={!dirty || !j}
+            disabled={!dirty || !request}
             onClick={() =>
               save(
                 {
@@ -180,7 +174,7 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
           >
             Save requirement
           </button>
-          {!j && (
+          {!request && (
             <p>
               Enter alloy, temper, positive dimensions and a whole quantity up
               to 10,000.
@@ -214,7 +208,9 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
               </p>
               <button
                 className="primary"
-                disabled={(!manual && (!j || dirty)) || !cleared(ticks, s.mtr)}
+                disabled={
+                  (!manual && (!request || dirty)) || !cleared(ticks, s.mtr)
+                }
                 onClick={() =>
                   save({ ...w, state: "Ready", eta: "" }, "Inspection complete")
                 }
@@ -236,14 +232,14 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
         <h2>Backup stock</h2>
         {w.state === "Ready" ? (
           <p>Inspection complete. No backup needed.</p>
-        ) : dirty || !j ? (
+        ) : dirty || !request ? (
           <p>Save the plate requirement to compare available stock.</p>
         ) : (
           <>
             <p>
-              Exact-size plates for {j.qty} {j.qty === 1 ? "piece" : "pieces"}.
-              Totals include freight. Verify the mill report and existing order
-              before buying.
+              Exact-size plates for {request.qty}{" "}
+              {request.qty === 1 ? "piece" : "pieces"}. Totals include freight.
+              Verify the mill report and existing order before buying.
             </p>
             {!eligible.length && (
               <strong className="warn">No lot meets every requirement.</strong>
@@ -252,10 +248,10 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
               <div className="lot" key={d.id}>
                 <b className="pass">Candidate for review</b>
                 <h2>
-                  {d.id} · ${d.price * j.qty + d.freight} total
+                  {d.id} · ${d.price * request.qty + d.freight} total
                 </h2>
-                <strong>Arrives {date(d.eta)}</strong> · {j.qty} × ${d.price} +
-                ${d.freight} freight
+                <strong>Arrives {date(d.eta)}</strong> · {request.qty} × $
+                {d.price} + ${d.freight} freight
                 <p>
                   {d.alloy}-{d.temper} · {d.t} × {d.w} × {d.h}″ · {d.qty}{" "}
                   available
@@ -271,9 +267,11 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
                 {rejected.map(({ d, reasons }) => (
                   <div className="lot" key={d.id}>
                     <strong>{d.id}</strong> ·{" "}
-                    {d.qty < j.qty
+                    {d.qty < request.qty
                       ? d.qty + " available"
-                      : "$" + (j.qty * d.price + d.freight) + " total"}{" "}
+                      : "$" +
+                        (request.qty * d.price + d.freight) +
+                        " total"}{" "}
                     · {date(d.eta)}
                     <div className="warn">{reasons.join(" · ")}</div>
                   </div>

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jobs, offers, assess, evaluate, transit } from "../src/buy.ts";
+import { jobs } from "../../src/data/samples.ts";
+import { transit } from "../../src/domain/calendar.ts";
+import { offers, assess, evaluate } from "../../src/archive/buy.ts";
 const now = "2027-03-01T09:00:00Z";
 test("cheapest fails evidence check, ground fails deadline", () => {
   const { pick, options } = evaluate(jobs, false, 0, now, true);

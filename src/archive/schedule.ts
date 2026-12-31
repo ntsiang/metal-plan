@@ -1,4 +1,4 @@
-import { transit } from "../buy.ts";
+import { transit } from "../domain/calendar.ts";
 export const friday = "2027-03-05",
   monday = "2027-03-08";
 export function review(delay: number, kit: boolean, flex: boolean) {

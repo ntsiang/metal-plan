@@ -1,16 +1,5 @@
+import type { Drop } from "../domain/models.ts";
 // Local subset of the NoxDrops listing shape. No client, credentials or network.
-import type { Blank } from "./buy.ts";
-export function validBlank(j: Blank) {
-  return (
-    [j.alloy, j.temper].every(
-      (v) => typeof v === "string" && /^[a-zA-Z0-9-]{1,16}$/.test(v),
-    ) &&
-    [j.t, j.w, j.h].every((n) => Number.isFinite(n) && n > 0 && n <= 10000) &&
-    Number.isSafeInteger(j.qty) &&
-    j.qty > 0 &&
-    j.qty <= 10000
-  );
-}
 const plate = {
   shape: "Plate",
   alloy: "6061",
@@ -50,7 +39,7 @@ const delivery: Record<string, { eta: string; mtr: boolean; freight: number }> =
     "D-319": { eta: "2027-03-05", mtr: true, freight: 32 },
     "D-452": { eta: "2027-03-04", mtr: true, freight: 32 },
   };
-export const drops = response.data.map((x) => ({
+export const drops: Drop[] = response.data.map((x) => ({
   id: x.drop_id,
   alloy: x.alloy,
   temper: x.temper,
