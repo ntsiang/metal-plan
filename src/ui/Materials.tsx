@@ -1,3 +1,4 @@
+import { Modal } from "./Modal.tsx";
 import { date, move } from "../domain/calendar.ts";
 import { useState } from "react";
 import { requirement } from "../data/samples.ts";
@@ -307,22 +308,35 @@ export function Materials({
   show,
   w,
   select,
-}: Props & { w: Work; select: (id: string) => void }) {
+}: Props & { w: Work; select: (job: Work) => void }) {
+  const [choosing, choose] = useState(false);
   return (
     <>
       <div className="lineup">
         <h1>Materials</h1>
-        <label className="material-selector">
-          Work order{" "}
-          <select value={w.id} onChange={(e) => select(e.target.value)}>
-            {list.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.id} · {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <button aria-haspopup="dialog" onClick={() => choose(true)}>
+          Change work order · {w.id}
+        </button>
       </div>
+      {choosing && (
+        <Modal name="Choose work order" close={() => choose(false)}>
+          <div className="order-list">
+            {list.map((job) => (
+              <button
+                key={job.id}
+                aria-current={job.id === w.id ? "true" : undefined}
+                onClick={() => {
+                  select(job);
+                  choose(false);
+                }}
+              >
+                {job.id} · {job.name}
+                {job.id === w.id && <span>Selected</span>}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
       <div className="sgrid">
         <Plate key={JSON.stringify(w)} w={w} save={save} show={show} />
       </div>

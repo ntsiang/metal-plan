@@ -140,17 +140,20 @@
   cursor: pointer;
   font-weight: 550;
 }
-.ops .material-selector {
-  color: var(--dim);
-  max-width: 100%;
+.ops .order-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
 }
-.ops .material-selector select {
-  background: var(--panel);
-  color: white;
-  border: 1px solid #525b67;
-  padding: 9px;
-  border-radius: 6px;
-  max-width: 100%;
+.ops .order-list button {
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.ops .order-list button[aria-current] {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 .ops .backups .lot {
   margin-top: 8px;

@@ -73,6 +73,21 @@ try {
     await button("At risk (1)").click();
     await button("Preview swap · J12").waitFor();
     await button("Review materials").click();
+    const changeJob = async (id) => {
+      await p.getByRole("button", { name: /^Change work order/ }).click();
+      const dialog = p.getByRole("dialog", { name: "Choose work order" });
+      await dialog
+        .getByRole("button", { name: new RegExp("^" + id + " ·") })
+        .click();
+      await p.getByText("SHOP WORK ORDER · " + id).waitFor();
+    };
+    await changeJob("J42");
+    await p.getByText("No lot meets every requirement.").waitFor();
+    await changeJob("J40");
+    await button("Production").click();
+    await p.locator("#inspector").getByText("Spindle brackets").waitFor();
+    await button("Materials").click();
+    await changeJob("J41");
     assert.equal(await p.getByText(/sandbox|price a batch/i).count(), 0);
     await p.getByText("Nox API · Simulated").waitFor();
     await p.getByText(/demo assumptions/).waitFor();

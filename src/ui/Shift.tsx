@@ -168,7 +168,11 @@ export function Shift() {
           <button
             key={v}
             aria-current={view === v ? "page" : undefined}
-            onClick={() => viewAs(v)}
+            onClick={() => {
+              if (v === "Materials" && view === "Production" && active)
+                pick(active.id);
+              viewAs(v);
+            }}
           >
             {v}
           </button>
@@ -185,7 +189,7 @@ export function Shift() {
       {view === "Materials" && (
         <main>
           {target ? (
-            <Materials {...props} w={target} select={pick} />
+            <Materials {...props} w={target} select={focus} />
           ) : (
             <p>Add a work order in Production first.</p>
           )}
