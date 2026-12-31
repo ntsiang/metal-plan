@@ -7,19 +7,6 @@ import assert from "node:assert/strict";
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 try {
   const url = "http://127.0.0.1:" + server.httpServer.address().port + "/";
-  const denied = await fetch(url + "local/nox", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      origin: "https://example.invalid",
-    },
-    body: "{}",
-  });
-  assert.equal(
-    denied.status,
-    403,
-    "Reject unexpected origins before any sandbox lookup",
-  );
   for (const suite of ["smoke", "accessibility"]) {
     const child = spawn(process.execPath, ["tests/" + suite + ".mjs", url], {
       stdio: "inherit",

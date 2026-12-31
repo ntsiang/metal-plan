@@ -1,0 +1,319 @@
+import { date } from "./buy.ts";
+import { useState } from "react";
+import { move, type Work } from "./board.ts";
+
+import {
+  checks,
+  cleared,
+  requirement,
+  line,
+  blockers,
+  drops,
+  type Spec,
+} from "./supply.ts";
+import "./supply.css";
+type Props = {
+  list: Work[];
+  save: (w: Work, msg: string) => void;
+  show: (w: Work) => void;
+};
+const empty: Spec = {
+  alloy: "",
+  temper: "",
+  qty: 1,
+  t: 0,
+  w: 0,
+  h: 0,
+  origin: "",
+  spec: "",
+  compliance: "",
+  mtr: true,
+};
+function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
+  const original = requirement(w);
+  const [s, set] = useState(original ?? empty);
+  const [ticks, tick] = useState<boolean[]>([]);
+  const manual = !original && JSON.stringify(s) === JSON.stringify(empty);
+  const dirty = JSON.stringify(original) !== JSON.stringify(s);
+  const j = line(w, s);
+  const matches = j
+    ? drops.map((d) => ({ d, reasons: blockers({ ...s, ...j }, d) }))
+    : [];
+  const eligible = matches
+    .filter((x) => !x.reasons.length)
+    .sort((a, b) => a.d.price - b.d.price);
+  const rejected = matches.filter((x) => x.reasons.length);
+
+  return (
+    <>
+      <div>
+        <section>
+          <small>WORK ORDER / {w.id}</small>
+          <h2>{w.name}</h2>
+          <p>
+            {w.machine} · {date(w.slot)} · {w.state}
+            <br />
+            {w.po || "No purchase order"}
+          </p>
+          {original ? (
+            <>
+              <strong>
+                {original.qty} × {original.alloy}-{original.temper} plate
+              </strong>
+              <p>
+                {original.t} × {original.w} × {original.h}″ ·{" "}
+                {[
+                  original.spec,
+                  original.compliance,
+                  original.origin,
+                  original.mtr ? "Mill report required" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </>
+          ) : (
+            <p>{w.material}</p>
+          )}
+          {w.state !== "Ready" && (
+            <div className="lot">
+              <strong>Receive by {date(move(w.slot, -w.qa))}</strong>
+              <p>
+                {w.qa} business {w.qa === 1 ? "day" : "days"} for inspection
+              </p>
+              {w.state === "Inbound" && (
+                <b className={w.eta > move(w.slot, -w.qa) ? "warn" : "pass"}>
+                  Expected {date(w.eta)} ·{" "}
+                  {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
+                </b>
+              )}
+            </div>
+          )}
+        </section>
+        <details className="material-options" open={!original}>
+          <summary>
+            {original ? "Edit plate requirement" : "Add plate requirement"} ·
+            inches
+          </summary>
+          <div className="specgrid">
+            {(
+              [
+                "alloy",
+                "temper",
+                "t",
+                "w",
+                "h",
+                "qty",
+                "origin",
+                "spec",
+                "compliance",
+              ] as const
+            ).map((k, i) => (
+              <label key={k}>
+                {
+                  [
+                    "Alloy",
+                    "Temper",
+                    "Thickness",
+                    "Width",
+                    "Length",
+                    "Pieces",
+                    "Origin",
+                    "Specification",
+                    "Compliance",
+                  ][i]
+                }
+                <input
+                  maxLength={40}
+                  type={typeof empty[k] === "number" ? "number" : "text"}
+                  value={s[k] || ""}
+                  onChange={(e) =>
+                    set({
+                      ...s,
+                      [k]:
+                        typeof empty[k] === "number"
+                          ? Number(e.target.value)
+                          : e.target.value,
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={s.mtr}
+              onChange={(e) => set({ ...s, mtr: e.target.checked })}
+            />{" "}
+            Mill test report required
+          </label>
+          <p>
+            Leave sourcing restrictions blank only if unrestricted. Saving
+            replaces the material description and puts the kit on hold for
+            review.
+          </p>
+          <button
+            disabled={!dirty || !j}
+            onClick={() =>
+              save(
+                {
+                  ...w,
+                  plate: s,
+                  state: "Hold",
+                  material:
+                    s.alloy +
+                    "-" +
+                    s.temper +
+                    " · " +
+                    s.t +
+                    "″ × " +
+                    s.w +
+                    "″ × " +
+                    s.h +
+                    "″ × " +
+                    s.qty,
+                },
+                "Requirement saved · inspection hold",
+              )
+            }
+          >
+            Save requirement
+          </button>
+          {!j && (
+            <p>
+              Enter alloy, temper, positive dimensions and a whole quantity up
+              to 10,000.
+            </p>
+          )}
+        </details>
+        <details className="material-options">
+          <summary>
+            {w.state === "Ready" ? "Kit released" : "Receiving and inspection"}
+          </summary>
+          {w.state !== "Ready" && (
+            <>
+              {checks.slice(0, s.mtr ? 4 : 3).map((c, i) => (
+                <label key={c}>
+                  <input
+                    type="checkbox"
+                    checked={!!ticks[i]}
+                    onChange={(e) => {
+                      const next = ticks.slice();
+                      next[i] = e.target.checked;
+                      tick(next);
+                    }}
+                  />{" "}
+                  {c}
+                </label>
+              ))}
+              <p>
+                {manual && "Verify against the original work order. "}Confirm
+                physical receipt and completed inspection before release. A
+                carrier update alone cannot clear a kit.
+              </p>
+              <button
+                className="primary"
+                disabled={(!manual && (!j || dirty)) || !cleared(ticks, s.mtr)}
+                onClick={() =>
+                  save({ ...w, state: "Ready", eta: "" }, "Inspection complete")
+                }
+              >
+                Release kit
+              </button>{" "}
+            </>
+          )}
+          <button
+            disabled={w.state === "Hold"}
+            onClick={() => save({ ...w, state: "Hold" }, "Inspection hold")}
+          >
+            Place on hold
+          </button>
+        </details>
+      </div>
+      <section className="backups">
+        <small>SIMULATED NOXDROPS</small>
+        <h2>Backup stock</h2>
+        {w.state === "Ready" ? (
+          <p>Inspection complete. No backup needed.</p>
+        ) : dirty || !j ? (
+          <p>Save the plate requirement to compare available stock.</p>
+        ) : (
+          <>
+            <p>
+              Exact-size plates for {j.qty} {j.qty === 1 ? "piece" : "pieces"}.
+              Totals include freight. Verify the mill report and existing order
+              before buying.
+            </p>
+            {!eligible.length && (
+              <strong className="warn">No lot meets every requirement.</strong>
+            )}
+            {eligible.map(({ d }) => (
+              <div className="lot" key={d.id}>
+                <b className="pass">Candidate for review</b>
+                <h2>
+                  {d.id} · ${d.price * j.qty + d.freight} total
+                </h2>
+                <strong>Arrives {date(d.eta)}</strong> · {j.qty} × ${d.price} +
+                ${d.freight} freight
+                <p>
+                  {d.alloy}-{d.temper} · {d.t} × {d.w} × {d.h}″ · {d.qty}{" "}
+                  available
+                  <br />
+                  {d.compliance} · {d.origin || "Origin unverified"} · {d.spec}{" "}
+                  · {d.mtr ? "Mill report listed" : "No report"}
+                </p>
+              </div>
+            ))}
+            {rejected.length > 0 && (
+              <>
+                <strong>Ruled out</strong>
+                {rejected.map(({ d, reasons }) => (
+                  <div className="lot" key={d.id}>
+                    <strong>{d.id}</strong> ·{" "}
+                    {d.qty < j.qty
+                      ? d.qty + " available"
+                      : "$" + (j.qty * d.price + d.freight) + " total"}{" "}
+                    · {date(d.eta)}
+                    <div className="warn">{reasons.join(" · ")}</div>
+                  </div>
+                ))}
+              </>
+            )}
+          </>
+        )}
+        <button className="primary" onClick={() => show(w)}>
+          View {w.id} on schedule
+        </button>
+      </section>
+    </>
+  );
+}
+export function Materials({
+  list,
+  save,
+  show,
+  w,
+  select,
+}: Props & { w: Work; select: (id: string) => void }) {
+  return (
+    <>
+      <div className="lineup">
+        <h1>Materials</h1>
+        <label className="material-selector">
+          Work order{" "}
+          <select value={w.id} onChange={(e) => select(e.target.value)}>
+            {list.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.id} · {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="sgrid">
+        <Plate key={JSON.stringify(w)} w={w} save={save} show={show} />
+      </div>
+    </>
+  );
+}

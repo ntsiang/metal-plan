@@ -264,10 +264,10 @@
   padding: 20px;
   scroll-margin-top: 10px;
 }
-.ops dl {
+.ops #inspector dl {
   margin: 20px 0;
 }
-.ops dl div {
+.ops #inspector dl div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -275,10 +275,10 @@
   border-top: 1px solid var(--edge);
   padding: 9px 0;
 }
-.ops dt {
+.ops #inspector dt {
   flex: none;
 }
-.ops dd {
+.ops #inspector dd {
   margin: 0;
   text-align: right;
   font-size: 13px;
@@ -447,4 +447,24 @@
   .ops .lineup {
     gap: 9px;
   }
+}
+
+.ops .codekey {
+  width: min(94%, 1440px);
+  margin: 12px auto 0;
+}
+.ops .codekey summary {
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 14px;
+}
+.ops .codekey summary:hover {
+  color: var(--gold);
+}
+.ops .codekey p {
+  line-height: 1.9;
+  color: var(--dim);
+}
+.ops .codekey b {
+  color: #ffc273;
 }

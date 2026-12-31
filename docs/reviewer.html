@@ -2,382 +2,184 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Apex Precision · Repository walkthrough</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apex Precision · Review guide</title>
     <style>
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: #101419;
-        color: #eef1f5;
+        background: #101317;
+        color: #edf2f6;
         font: 17px/1.55 system-ui;
       }
       main {
-        max-width: 1080px;
-        padding: 32px 5% 80px;
+        max-width: 820px;
         margin: auto;
+        padding: 36px 5%;
       }
-      header,
-      nav {
-        display: flex;
-        justify-content: space-between;
-        gap: 18px;
-        flex-wrap: wrap;
-      }
-      a,
-      small {
-        color: #ffbf70;
-      }
-      small {
-        font: 600 13px monospace;
-        letter-spacing: 0.08em;
+      header {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        font-weight: 700;
+        color: #ffbb62;
       }
       h1,
       h2 {
-        line-height: 1.1;
-        letter-spacing: -0.04em;
+        letter-spacing: -0.035em;
+        line-height: 1.15;
       }
       h1 {
-        font-size: clamp(36px, 5vw, 62px);
-        max-width: 820px;
-        margin: 52px 0 18px;
+        font-size: clamp(32px, 5vw, 46px);
+        margin: 22px 0 12px;
       }
       h2 {
-        font-size: 31px;
+        font-size: 23px;
+        margin: 28px 0 10px;
       }
       p,
       li,
-      figcaption {
-        color: #c5cfda;
-        max-width: 78ch;
+      footer {
+        color: #c8d1db;
       }
-      strong,
-      b {
-        color: #fff;
+      strong {
+        color: white;
       }
-      section {
-        margin-top: 38px;
-        border-top: 1px solid #404a54;
-        padding-top: 25px;
+      p {
+        margin: 10px 0;
       }
-      .flow,
-      .pair {
-        display: grid;
-        gap: 24px;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .flow div,
-      article,
-      pre {
-        position: relative;
-        background: #1b222b;
-        padding: 17px;
-        border-radius: 9px;
-      }
-      .flow div {
-        border-top: 3px solid #f6b660;
-      }
-      .flow div:nth-child(n + 3) {
-        border-color: #7cddbe;
-      }
-      .flow div:not(:last-child):after {
-        content: "→";
-        position: absolute;
-        right: -21px;
-        top: 43%;
-        color: #ffbf70;
-      }
-      .flow b {
-        display: block;
-        margin: 8px 0;
-      }
-      .flow p,
-      article p {
-        font-size: 16px;
-        margin: 5px 0;
-      }
-      .pair {
-        grid-template-columns: 1fr 1fr;
-      }
-      article {
-        min-width: 0;
-      }
-      pre {
-        background: #090d12;
-        color: #8ce6c7;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
+      ol {
+        padding-left: 22px;
       }
       li {
-        padding: 6px;
+        margin: 12px 0;
+        padding-left: 5px;
+      }
+      li::marker {
+        color: #ffbb62;
+        font-weight: bold;
       }
       table {
         width: 100%;
-        border-spacing: 4px;
+        border-collapse: collapse;
+        font-size: 16px;
       }
-      th,
-      td {
+      td,
+      th {
+        border-bottom: 1px solid #414a55;
         text-align: left;
-        padding: 12px;
-        border-radius: 6px;
+        padding: 12px 8px;
       }
       td {
-        background: #202933;
+        background: #1b222a;
       }
-      .warning {
-        background: #472b29;
-        color: #ffcec3;
+      tr:last-child td {
+        color: #94ebcd;
       }
-      .good {
-        background: #153a31;
-        color: #97efcf;
+      footer {
+        font-size: 14px;
+        border-top: 1px solid #414a55;
+        padding-top: 14px;
+        margin-top: 24px;
       }
-      figure {
-        margin: 22px 0;
+      code {
+        color: #ffcf8d;
       }
-      img {
-        width: 100%;
-        border: 1px solid #435160;
-        border-radius: 9px;
-      }
-      figcaption {
-        font-size: 15px;
-      }
-      @media (max-width: 760px) {
-        .flow,
-        .pair {
-          grid-template-columns: 1fr;
-        }
-        .flow div:not(:last-child):after {
-          content: "↓";
-          right: 50%;
-          top: 100%;
+      @media (max-width: 530px) {
+        table {
+          font-size: 14px;
         }
         th,
         td {
-          font-size: 14px;
-          padding: 5px;
-        }
-        nav {
-          gap: 12px;
+          padding: 8px 4px;
         }
       }
       @media print {
-        body {
+        body,
+        td {
           background: white;
-          color: black;
         }
-        p,
-        li,
-        small,
-        strong,
-        b,
-        a,
-        figcaption,
-        td,
-        pre {
+        body * {
           color: black !important;
         }
-        article,
-        .flow div,
-        td,
-        pre {
-          background: white !important;
-          border: 1px solid #aaa;
-        }
-        section,
-        figure {
-          break-inside: avoid;
+        main {
+          padding: 0;
         }
       }
     </style>
   </head>
   <body>
     <main>
-      <header>
-        <small>APEX PRECISION / CODE REVIEW</small>
-        <nav>
-          <a href="#flow">Flow</a><a href="#run">Run</a
-          ><a href="#test">Verify</a><a href="#code">Code map</a>
-        </nav>
-      </header>
-      <h1>Can Friday’s shift run if the plate arrives on Friday?</h1>
+      <header>APEX PRECISION / REVIEW GUIDE</header>
+      <h1>Can the shop keep Friday’s shift?</h1>
       <p>
-        Job J41 needs a day of inspection before machining. A planner can move
-        an already inspected job into the slot while the plate clears receiving.
-        This independent prototype uses fictional jobs and supplier data.
+        Machine 2 is booked to make a fixture base on Friday. The aluminum
+        arrives that day, but the shop needs one working day to inspect it. The
+        planner can look for earlier stock or move another job into Friday’s
+        slot.
       </p>
-      <section id="flow">
-        <small>01 / SUPPLY CHAIN</small>
-        <h2>Follow purchase order PO-410</h2>
-        <div class="flow">
-          <div>
-            <small>SUPPLIER</small><b>Quote and cut</b>
-            <p>
-              The shop orders an aluminum plate from Nox. The purchase is
-              already open when the example begins.
-            </p>
-          </div>
-          <div>
-            <small>IN TRANSIT</small><b>Check tracking</b>
-            <p>
-              A shipment update prompts a separate lookup. Expected arrival
-              moves from Wednesday to Friday.
-            </p>
-          </div>
-          <div>
-            <small>RECEIVING</small><b>Allow inspection</b>
-            <p>
-              Friday plus one working day puts the earliest start on Monday.
-              Receiving still has to sign off.
-            </p>
-          </div>
-          <div>
-            <small>PLANNING</small><b>Review the swap</b>
-            <p>
-              Move ready spacers B12 to Friday. Move the fixture base J41 to
-              Monday if both deadlines hold.
-            </p>
-          </div>
-        </div>
-        <table>
-          <caption>
-            CNC 02 · March 2027
-          </caption>
-          <thead>
-            <tr>
-              <th>Plan</th>
-              <th>Fri 5</th>
-              <th>Mon 8</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>After delay</th>
-              <td class="warning">J41 blocked</td>
-              <td>B12 ready</td>
-            </tr>
-            <tr>
-              <th>After swap</th>
-              <td class="good">B12 runs</td>
-              <td>J41 after inspection</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          The app changes a local schedule. It sends no purchase orders or
-          machine instructions. Shipment events, tracking, backup lots and
-          freight are simulated.
-        </p>
-      </section>
-      <section id="run">
-        <small>02 / TWO-MINUTE REVIEW</small>
-        <h2>Start in a clean browser profile</h2>
-        <p>
-          Use Node.js 24 LTS or newer. Run these commands from the repository
-          root and open the address Vite prints. No key is needed.
-        </p>
-        <pre>
-npm ci
-npm run dev</pre>
-        <a href="http://127.0.0.1:5173/" target="_blank" rel="noopener"
-          >Open the default local address ↗</a
-        >
-        <ol>
-          <li>
-            <strong>Activity → Start replay → Advance shipment.</strong> The
-            initial board already shows the delay. Starting the replay rewinds
-            it to Wednesday. Advancing restores Friday delivery.
-          </li>
-          <li>
-            <strong>Review schedule → At risk → J41 → Review materials.</strong>
-            The Thursday cutoff rules out D-319. D-172 lacks required evidence.
-            D-204 merits review at $137 including sample freight. This is an
-            alternative cost, with no demonstrated savings.
-          </li>
-          <li>
-            <strong
-              >View J41 on schedule → Preview swap · B12 → Apply swap.</strong
-            >
-            Check both deadlines. Expect zero jobs at risk after reloading.
-            Reset replaces local orders with eight samples.
-          </li>
-        </ol>
-        <figure>
-          <img
-            src="shift.png"
-            alt="The production board highlights job J41 on machine CNC 02 and offers a swap with B12."
-          />
-          <figcaption>
-            Opening schedule in an isolated browser. Saved changes persist per
-            browser origin.
-          </figcaption>
-        </figure>
-      </section>
-      <section id="test">
-        <small>03 / VERIFICATION</small>
-        <h2>Check the failure paths</h2>
-        <pre>npm run verify</pre>
-        <p>
-          Install Google Chrome first. The command runs unit tests, a strict
-          type check, a production build, an origin check and isolated Chrome
-          and accessibility checks at 1440 and 375 pixels. Run npm test for unit
-          tests alone.
-        </p>
-        <div class="pair">
-          <article>
-            <b>Tracking unavailable</b>
-            <p>
-              Start replay and simulate a tracking outage. Expect a warning and
-              the previous date. Retry tracking, then repeat the shipment
-              update. The duplicate should leave the schedule unchanged.
-            </p>
-          </article>
-          <article>
-            <b>Deadline too tight</b>
-            <p>
-              Reset the sample schedule. Edit J41 and change Finish by to March
-              5. Save. The Monday swap should disappear because the job would
-              finish late.
-            </p>
-          </article>
-        </div>
-      </section>
-      <section id="code">
-        <small>04 / CODE MAP</small>
-        <h2>Trace the decision</h2>
-        <ul>
-          <li>
-            <strong>src/board.ts</strong> validates work orders and checks both
-            sides of a shift exchange. Start with tests/board.test.ts.
-          </li>
-          <li>
-            <strong>src/supply.ts</strong> screens stock, classifies updates and
-            applies the sample tracking match. See tests/supply.test.ts.
-          </li>
-          <li>
-            <strong>src/Shift.tsx and src/MaterialsActivity.tsx</strong> connect
-            the planner’s decisions to local storage and session history.
-          </li>
-          <li>
-            <strong>src/nox.ts and vite.config.ts</strong> handle optional
-            sandbox requests. Authenticated behavior was tested with fixtures.
-            No live webhook receiver is installed.
-          </li>
-        </ul>
-        <p>
-          One job occupies one weekday shift. A planner must confirm tooling,
-          staffing, holidays and quality. A real integration would require
-          line-level allocation, partial receipts, authenticated events and
-          durable approval history.
-        </p>
-        <p>
-          Independent AI-assisted project, unaffiliated with Nox. For research
-          links and test rationale, see docs/engineering.md in the repository.
-        </p>
-      </section>
+      <h2>Open the app</h2>
+      <p>
+        With Node.js 24 or newer installed, run <code>npm ci</code> and then
+        <code>npm run dev</code> in the project folder. Open the address shown
+        in the terminal.
+      </p>
+      <h2>Compare the options</h2>
+      <ol>
+        <li>
+          In <strong>Production</strong>, select <strong>J41</strong> (Job 41)
+          on <strong>CNC 02</strong> (Machine 2). The earliest start is Monday,
+          March 8.
+        </li>
+        <li>
+          Select <strong>Review materials</strong>. The plate must arrive by
+          Thursday. Drop D-204, a leftover piece of aluminum, meets the sample
+          requirements at $137 including freight. The original purchase order is
+          still open.
+        </li>
+        <li>
+          Select <strong>View J41 on schedule</strong>, then
+          <strong>Preview swap · J12</strong>. Job 12’s spacer material has
+          already passed inspection. Check both deadlines and select
+          <strong>Apply swap</strong>.
+        </li>
+      </ol>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Machine 2</th>
+            <th scope="col">Fri, March 5</th>
+            <th scope="col">Mon, March 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Before</th>
+            <td>J41 blocked</td>
+            <td>J12 spacers</td>
+          </tr>
+          <tr>
+            <th scope="row">After</th>
+            <td>J12 spacers</td>
+            <td>J41 fixture base</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The board should show <strong>0 at risk</strong>. Both jobs fit their
+        deadlines without a second purchase. The plate still needs to pass
+        inspection.
+      </p>
+      <p>
+        To try again, choose <strong>Reset → Reset schedule</strong>. This
+        replaces local edits with the sample jobs.
+      </p>
+      <footer>
+        Independent, AI-assisted prototype. All sample data is fictional.
+        Changes stay in this browser. The app sends no orders or machine
+        instructions.
+      </footer>
     </main>
   </body>
 </html>

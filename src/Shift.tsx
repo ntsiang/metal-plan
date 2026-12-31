@@ -1,4 +1,4 @@
-import { Activity, Materials } from "./MaterialsActivity.tsx";
+import { Materials } from "./Materials.tsx";
 import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import {
   Plus,
@@ -16,7 +16,6 @@ import {
   ClipboardList,
   Pencil,
   X,
-  Settings2,
   Factory,
 } from "lucide-react";
 import {
@@ -31,8 +30,8 @@ import {
   exchanges,
   csv,
 } from "./board.ts";
-import { date, transit, jobs } from "./buy.ts";
-import { Supplier } from "./Supplier";
+import { date, transit } from "./buy.ts";
+
 import "./shift.css";
 
 const key = "apex.orders.v1";
@@ -46,7 +45,13 @@ function load() {
       data.some((w, i) => validate(w, data.slice(0, i)))
     )
       throw Error();
-    return data;
+    // Preserve edits to the original spacer sample without colliding with custom IDs.
+    if (data.some((w) => w.id.toUpperCase() === "J12")) return data;
+    return data.map((w) =>
+      w.id === "B12" && w.name === "Fixture spacers" && w.po === "PO-396"
+        ? { ...w, id: "J12" }
+        : w,
+    );
   } catch {
     return null;
   }
@@ -236,7 +241,6 @@ function download(rows: Work[]) {
 }
 export function Shift() {
   const [view, viewAs] = useState("Production");
-  const [epoch, restart] = useState(0);
   const [initial] = useState(load);
   const [list, set] = useState(initial ?? samples);
   const [saved, store] = useState(initial !== null);
@@ -252,8 +256,7 @@ export function Shift() {
   const [message, notify] = useState("");
   const [edit, open] = useState<Work>(),
     [reset, ask] = useState(false),
-    [preview, show] = useState<Work>(),
-    [api, connect] = useState(false);
+    [preview, show] = useState<Work>();
   const dates = [day, move(day, 1), move(day, 2)];
   const matches = list
     .filter(
@@ -344,10 +347,6 @@ export function Shift() {
           <span>
             {saved ? "Local workspace" : "Storage unavailable · unsaved"}
           </span>
-          <button onClick={() => connect(true)}>
-            <Settings2 />
-            Nox sandbox
-          </button>
           <button onClick={() => ask(true)}>
             <RotateCcw />
             Reset
@@ -355,7 +354,7 @@ export function Shift() {
         </div>
       </header>
       <nav className="snav" aria-label="Workspace">
-        {["Production", "Materials", "Activity"].map((v) => (
+        {["Production", "Materials"].map((v) => (
           <button
             key={v}
             aria-current={view === v ? "page" : undefined}
@@ -365,9 +364,14 @@ export function Shift() {
           </button>
         ))}
       </nav>
-      <main hidden={view !== "Activity"}>
-        <Activity key={epoch} {...props} />
-      </main>
+      <details className="codekey">
+        <summary>Code key</summary>
+        <p>
+          <b>J41</b> = Job 41 · <b>PO-410</b> = Purchase order 410 ·{" "}
+          <b>CNC 02</b> = Machine 2 · <b>J12</b> = Job 12 · <b>D-204</b> = Drop
+          204
+        </p>
+      </details>
       {view === "Materials" && (
         <main>
           {target ? (
@@ -770,7 +774,6 @@ export function Shift() {
             <button
               className="primary"
               onClick={() => {
-                restart(epoch + 1);
                 viewAs("Production");
                 commit(samples, samples[3], "Sample schedule restored");
               }}
@@ -815,15 +818,6 @@ export function Shift() {
               Apply swap
             </button>
           </div>
-        </Modal>
-      )}
-      {api && (
-        <Modal name="Nox sandbox" close={() => connect(false)}>
-          <p>
-            Independent connection check using one fixed fixture plate. Your
-            schedule stays local.
-          </p>
-          <Supplier jobs={[jobs[0]]} />
         </Modal>
       )}
     </div>

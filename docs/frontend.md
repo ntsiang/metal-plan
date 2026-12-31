@@ -1,6 +1,6 @@
 # Design notes · Scheduling workspace
 
-The design goal is to help a planner find a material conflict and leave with a defensible schedule. The interface starts with jobs rather than a script. The supplier connection sits outside the scheduling task.
+The design goal is to help a planner find a material conflict and leave with a defensible schedule. The interface starts with jobs rather than a script. Supplier data comes from local examples.
 
 | Research | Decision | Check |
 |---|---|---|
@@ -9,7 +9,7 @@ The design goal is to help a planner find a material conflict and leave with a d
 | [Nielsen Norman Group · Usability heuristics](https://media.nngroup.com/media/articles/attachments/Heuristic_Summary1_A4_compressed.pdf) emphasizes visibility, reversibility and error prevention. | Show both proposed dates and deadlines before applying. Confirm resets. Provide undo and local save feedback. | Reload after applying, reset and reverse changes. |
 | [GOV.UK · Validation](https://design-system.service.gov.uk/patterns/validation/) describes recovery at the point of error. | Keep form data intact and explain how to fix collisions or invalid dates. | Correct a double booking without typing the part again. |
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) covers keyboard interaction, target size, focus and non-color cues. | Use native buttons, modal dialogs, keyboard focus outlines and text beside status icons. | Run npm run a11y with the app running. Check actual keyboard and screen reader workflows before claiming conformance. |
-| [web.dev · Interaction to Next Paint](https://web.dev/articles/optimize-inp) recommends looking at interaction latency across device classes. | Recalculate locally, keep supplier requests user-triggered and display a bounded three-day window. | Profile on shop hardware with representative order counts. Local browser checks do not measure field INP. |
+| [web.dev · Interaction to Next Paint](https://web.dev/articles/optimize-inp) recommends looking at interaction latency across device classes. | Recalculate locally, use local supplier fixtures and display a bounded three-day window. | Profile on shop hardware with representative order counts. Local browser checks do not measure field INP. |
 
 ## What to validate next
 

@@ -8,7 +8,7 @@ export function review(delay: number, kit: boolean, flex: boolean) {
   const reason = !conflict
     ? "The original sequence still works."
     : !kit
-      ? "B12 is awaiting inspection."
+      ? "J12 is awaiting inspection."
       : !flex
         ? "J41 must finish Friday."
         : cleared > monday

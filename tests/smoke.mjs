@@ -34,7 +34,7 @@ try {
       );
     await p.getByRole("heading", { name: "Production schedule" }).waitFor();
     await checkWidth();
-    await button("Preview swap · B12").click();
+    await button("Preview swap · J12").click();
     await button("Apply swap").click();
     await p.reload();
     await p.getByText(/0 at risk/).waitFor();
@@ -63,40 +63,22 @@ try {
     await button("Reset").click();
     await button("Reset schedule").click();
     await checkWidth();
-    await button("Activity").click();
-    await button("Start replay").click();
-    await p.getByText("On schedule", { exact: true }).waitFor();
-    await button("Simulate tracking outage").click();
-    await button("Retry tracking").click();
-    await button("Repeat shipment update").click();
-    await button("Send earlier update").click();
-    await p.getByText(/Already received/).waitFor();
-    await p.getByText(/An earlier update arrived late/).waitFor();
-    for (const title of [
-      "Quote ready",
-      "Automatic pricing failed",
-      "Sales team review needed",
-      "Delivery options changed",
-      "Quote status changed",
-    ]) {
-      await p.getByLabel("Sample quote update").selectOption({ label: title });
-      await button("Show quote update").click();
-      await p.getByRole("status").getByText(title, { exact: true }).waitFor();
-    }
-    assert.doesNotMatch(
-      await p.locator("main:visible").innerText(),
-      /rfq[.]|order[.]status|evt-|2027-03-/,
-    );
-    await checkWidth();
-    await button("Review schedule").click();
+    await button("Edit").click();
+    await p.getByLabel("Expected arrival").fill("2027-03-04");
+    await button("Save order").click();
+    await p.getByText(/0 at risk/).waitFor();
+    await button("Undo").click();
     await button("At risk (1)").click();
     await p.locator(".risklist button").click();
     await checkWidth();
     await button("At risk (1)").click();
-    await button("Preview swap · B12").waitFor();
+    await button("Preview swap · J12").waitFor();
     await button("Review materials").click();
+    assert.equal(await p.getByText(/sandbox|price a batch/i).count(), 0);
     await p.getByText("Candidate for review").waitFor();
     await checkWidth();
+    await p.getByText("D-204 · $137 total").waitFor();
+    await p.getByText("Receiving and inspection").click();
     assert.ok(await button("Release kit").isDisabled());
     for (const name of [
       "Received full",

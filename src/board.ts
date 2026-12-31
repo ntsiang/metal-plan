@@ -1,4 +1,4 @@
-import { plateLines } from "./nox.ts";
+import { validBlank } from "./nox.ts";
 import { transit } from "./buy.ts";
 export type Work = {
   plate?: import("./supply.ts").Spec;
@@ -68,7 +68,7 @@ export const samples: Work[] = [
     ),
     po: "Nox Metals · PO-410",
   },
-  seed("B12", "Fixture spacers", 2, 1, "6061-T651", "PO-396"),
+  seed("J12", "Fixture spacers", 2, 1, "6061-T651", "PO-396"),
   seed("J45", "Locating pins", 3, 0, "304 stainless", "PO-405"),
   seed("J42", "Clamp plates", 3, 1, "7075-T651", "PO-411", "2027-03-04"),
   seed("J47", "Guide rails", 3, 2, "6061-T651", "PO-400"),
@@ -95,11 +95,7 @@ export function validate(w: Work, others: Work[]) {
       )
     )
       return "Invalid plate requirements.";
-    try {
-      plateLines([p]);
-    } catch {
-      return "Invalid plate dimensions or grade.";
-    }
+    if (!validBlank(p)) return "Invalid plate dimensions or grade.";
   }
   if (!workday(w.slot)) return "Choose a weekday shift between 1900 and 2099.";
   if (!valid(w.due)) return "Enter a valid completion deadline.";

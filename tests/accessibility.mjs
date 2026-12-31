@@ -9,10 +9,9 @@ try {
     for (const action of [
       "",
       "New order",
-      "Preview swap · B12",
+      "Preview swap · J12",
       "Reset",
       "Materials",
-      "Activity",
     ]) {
       if (action)
         await p

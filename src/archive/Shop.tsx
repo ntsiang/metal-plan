@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { date, transit, type Job } from "../buy.ts";
-import { Supplier } from "../Supplier";
 import "./shop.css";
 export function Shop({
   req,
@@ -32,7 +31,7 @@ export function Shop({
     },
     ...req,
     {
-      id: "B12",
+      id: "J12",
       name: "Fixture spacers",
       alloy: "6061",
       temper: "T651",
@@ -47,7 +46,7 @@ export function Shop({
   const [selected, select] = useState(req[0]?.id ?? "J40");
   const current = rows.find((j) => j.id === selected) ?? rows[0];
   const status = (j: Job) =>
-    ["J40", "B12"].includes(j.id)
+    ["J40", "J12"].includes(j.id)
       ? "Ready"
       : !arrivals[j.id]
         ? "Short"
@@ -62,12 +61,12 @@ export function Shop({
       ? "CNC 01"
       : j.id === "J42"
         ? "CNC 03"
-        : ["J41", "B12"].includes(j.id)
+        : ["J41", "J12"].includes(j.id)
           ? "CNC 02"
           : "Unassigned";
   const ready = status(current) === "Ready";
   const start = (j: Job) =>
-    j.id === "B12"
+    j.id === "J12"
       ? swap
         ? "Fri, Mar 5"
         : "Wed, Mar 10"
@@ -128,7 +127,7 @@ export function Shop({
                     : "Protect Friday’s CNC 02 slot"}
                 </h3>
                 <p>
-                  B12 has a complete kit and uses the same machine. Move it
+                  J12 has a complete kit and uses the same machine. Move it
                   forward and propose J41 for Monday, March 8. Confirm tooling,
                   capacity and the customer deadline before changing the
                   schedule.
@@ -172,7 +171,6 @@ export function Shop({
               </>
             )}
           </article>
-          {!Object.keys(arrivals).length && <Supplier jobs={req} />}
         </div>
       </div>
       <p>Fictional shop · Schedule previews only · No machine control</p>

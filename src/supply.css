@@ -20,7 +20,7 @@
 }
 .ops .sgrid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: 1fr 1.25fr;
   gap: 18px;
   margin-top: 20px;
   align-items: start;
@@ -98,33 +98,6 @@
     padding: 9px 6px;
   }
 }
-.ops .sgrid .lot time {
-  color: var(--dim);
-  font-size: 13px;
-}
-.ops .sgrid .lot .outcome {
-  margin: 6px 0 0;
-  padding-left: 12px;
-  border-left: 2px solid var(--gold);
-  color: #e4e9ef;
-  line-height: 1.55;
-}
-.ops .milestones {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 12px;
-}
-.ops .milestones div {
-  padding: 10px;
-  background: #0d1014;
-  border-radius: 6px;
-}
-.ops .milestones span {
-  display: block;
-  color: var(--dim);
-  font-size: 13px;
-}
 .ops .risklist {
   padding: 14px;
   max-height: 265px;
@@ -151,12 +124,34 @@
   color: white;
 }
 @media (max-width: 760px) {
-  .ops .risklist button,
-  .ops .milestones {
+  .ops .risklist button {
     grid-template-columns: 1fr;
   }
-  .ops .milestones div {
-    display: flex;
-    justify-content: space-between;
-  }
+}
+
+.ops .material-options {
+  margin: 10px 0;
+  padding: 14px 18px;
+  background: var(--panel);
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.ops .material-options summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.ops .material-selector {
+  color: var(--dim);
+  max-width: 100%;
+}
+.ops .material-selector select {
+  background: var(--panel);
+  color: white;
+  border: 1px solid #525b67;
+  padding: 9px;
+  border-radius: 6px;
+  max-width: 100%;
+}
+.ops .backups .lot {
+  margin-top: 8px;
 }

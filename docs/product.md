@@ -2,7 +2,7 @@
 
 **Customer** · A production planner with a booked machine and a material dependency. **Decision** · Can an inspected job run in the threatened slot while the original order still meets its commitment?
 
-The [Nox quote page](https://noxmetals.com/quote) already presents pricing and delivery information. The [public API](https://noxmetals.com/api-docs) documents order tracking. The proposed shop-side extension links a shipment to a work order, applies an inspection buffer, and checks whether another job can cover the shift. It leaves quoting, factory nesting and checkout with the supplier. A production integration would need reliable purchase-line mapping, a verified carrier estimate, shop calendars and supervisor approval. The demo simulates the event. The sandbox adapter does not retrieve orders.
+The [Nox quote page](https://noxmetals.com/quote) already presents pricing and delivery information. The [public API](https://noxmetals.com/api-docs) documents order tracking. The proposed shop-side extension links a shipment to a work order, applies an inspection buffer, and checks whether another job can cover the shift. It leaves quoting, factory nesting and checkout with the supplier. A production integration would need reliable purchase-line mapping, a verified carrier estimate, shop calendars and supervisor approval. The sample begins with the revised arrival date already entered. The app makes no supplier requests.
 
 **Discovery question** · When a delivery last moved, how did the scheduler identify the affected machine, and what prevented a swap? Replay past exceptions with permission. Measure time to a correct decision and missed commitments. Track false alarms and rejected swaps before claiming any downtime reduction.
 
@@ -22,7 +22,7 @@ The [purchasing guide](https://noxmetals.com/blog/new-purchasing-manager-guide) 
 
 ## Public contract and simulation boundary
 
-The [public API documentation](https://noxmetals.com/api-docs) informs the following behavior. The buying desk simulates the states below. The separate shop-floor sandbox adapter can check health and, with an authorized test key, query the plate catalog and price estimates. It cannot submit RFQs or orders.
+The [public API documentation](https://noxmetals.com/api-docs) informs the following behavior. The buying desk simulates the states below. The shop uses a local stock listing with fictional prices.
 
 | Documented workflow | What the demo does |
 |---|---|
