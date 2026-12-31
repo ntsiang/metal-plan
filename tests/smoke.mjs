@@ -74,7 +74,10 @@ try {
     await button("Preview swap · J12").waitFor();
     await button("Review materials").click();
     assert.equal(await p.getByText(/sandbox|price a batch/i).count(), 0);
-    await p.getByText("Candidate for review").waitFor();
+    await p.getByText("Nox API · Simulated").waitFor();
+    await p.getByText(/demo assumptions/).waitFor();
+    await p.getByText(/Meets requirements/).waitFor();
+    await p.getByText(/Fails these checks: Late arrival/).waitFor();
     await checkWidth();
     await p.getByText("D-204 · $137 total").waitFor();
     await p.getByText("Receiving and inspection").click();

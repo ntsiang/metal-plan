@@ -42,12 +42,12 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
     <>
       <div>
         <section>
-          <small>WORK ORDER / {w.id}</small>
+          <small>SHOP WORK ORDER · {w.id}</small>
           <h2>{w.name}</h2>
           <p>
-            {w.machine} · {date(w.slot)} · {w.state}
+            Scheduled on {w.machine} for {date(w.slot)}
             <br />
-            {w.po || "No purchase order"}
+            {w.po || "No purchase order"} · Material status: {w.state}
           </p>
           {original ? (
             <>
@@ -71,13 +71,14 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
           )}
           {w.state !== "Ready" && (
             <div className="lot">
-              <strong>Receive by {date(move(w.slot, -w.qa))}</strong>
+              <strong>Material needed by {date(move(w.slot, -w.qa))}</strong>
               <p>
-                {w.qa} business {w.qa === 1 ? "day" : "days"} for inspection
+                {w.qa} business {w.qa === 1 ? "day" : "days"} reserved for
+                inspection
               </p>
               {w.state === "Inbound" && (
                 <b className={w.eta > move(w.slot, -w.qa) ? "warn" : "pass"}>
-                  Expected {date(w.eta)} ·{" "}
+                  Current order expected {date(w.eta)} ·{" "}
                   {w.eta > move(w.slot, -w.qa) ? "Too late" : "On time"}
                 </b>
               )}
@@ -228,8 +229,8 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
         </details>
       </div>
       <section className="backups">
-        <small>SIMULATED NOXDROPS</small>
-        <h2>Backup stock</h2>
+        <small>Nox API · Simulated</small>
+        <h2>Backup stock from NoxDrops</h2>
         {w.state === "Ready" ? (
           <p>Inspection complete. No backup needed.</p>
         ) : dirty || !request ? (
@@ -237,33 +238,44 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
         ) : (
           <>
             <p>
-              Exact-size plates for {request.qty}{" "}
-              {request.qty === 1 ? "piece" : "pieces"}. Totals include freight.
-              Verify the mill report and existing order before buying.
+              Metal Plan checks leftover plates against {w.id}’s requirements
+              and the {date(request.by)} receiving deadline.
+            </p>
+            <p>
+              Stock and unit prices come from sample Nox API data. Freight,
+              arrival dates and mill report availability are demo assumptions.
             </p>
             {!eligible.length && (
               <strong className="warn">No lot meets every requirement.</strong>
             )}
             {eligible.map(({ d }) => (
               <div className="lot" key={d.id}>
-                <b className="pass">Candidate for review</b>
+                <b className="pass">
+                  Meets requirements · Review before buying
+                </b>
                 <h2>
                   {d.id} · ${d.price * request.qty + d.freight} total
                 </h2>
-                <strong>Arrives {date(d.eta)}</strong> · {request.qty} × $
-                {d.price} + ${d.freight} freight
+                <strong>Estimated arrival {date(d.eta)}</strong> · {request.qty}{" "}
+                × ${d.price} + ${d.freight} freight
                 <p>
                   {d.alloy}-{d.temper} · {d.t} × {d.w} × {d.h}″ · {d.qty}{" "}
                   available
                   <br />
                   {d.compliance} · {d.origin || "Origin unverified"} · {d.spec}{" "}
-                  · {d.mtr ? "Mill report listed" : "No report"}
+                  · {d.mtr ? "Mill report expected" : "No report"}
                 </p>
               </div>
             ))}
+            {eligible.length > 0 && (
+              <p>
+                Check the existing order and confirm the mill report if required
+                before buying. No order is placed here.
+              </p>
+            )}
             {rejected.length > 0 && (
               <>
-                <strong>Ruled out</strong>
+                <strong>Why other drops don’t qualify</strong>
                 {rejected.map(({ d, reasons }) => (
                   <div className="lot" key={d.id}>
                     <strong>{d.id}</strong> ·{" "}
@@ -272,8 +284,10 @@ function Plate({ w, save, show }: Pick<Props, "save" | "show"> & { w: Work }) {
                       : "$" +
                         (request.qty * d.price + d.freight) +
                         " total"}{" "}
-                    · {date(d.eta)}
-                    <div className="warn">{reasons.join(" · ")}</div>
+                    · Estimated arrival {date(d.eta)}
+                    <div className="warn">
+                      Fails these checks: {reasons.join(" · ")}
+                    </div>
                   </div>
                 ))}
               </>
